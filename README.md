@@ -42,3 +42,5 @@ The editor uses Electron, TypeScript, React, Vite, CSS, SVG and Zustand. Multi-s
 ## License
 
 [MIT](LICENSE)
+
+The PedalCAD application icon was generated using OpenAI's image generation tools.
