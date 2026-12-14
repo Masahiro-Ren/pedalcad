@@ -2,6 +2,8 @@
 
 PedalCAD is an offline desktop pedalboard designer in early development. Its first editor connects audio, DC power, MIDI and expression ports on a schematic. Physical placement and cable lengths come later.
 
+![PedalCAD showing the Sunday Set schematic with seven devices, the device library on the left and the selected Drift pedal's connections on the right](assets/sunday-set.png)
+
 ## Try the editor
 
 With project dependencies and the Electron runtime installed, run `npm start` from this repository. This builds the React interface and opens the Electron window. On Windows PowerShell use `npm.cmd` for npm commands.
