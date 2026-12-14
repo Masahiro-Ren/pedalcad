@@ -1,0 +1,21 @@
+# Local npm dependencies and diagnostics
+node_modules/
+.npm/
+npm-debug.log*
+
+# Build, packaging and test output
+/dist/
+/out/
+/release/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Local settings and desktop metadata
+.env
+.env.local
+.env.*.local
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
