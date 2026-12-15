@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { cableAt, move, samePin, trace } from './model.mjs'
-import { bounds, checkLink, deviceOf, endpointInfo, netName, symbol, wire,
+import { alignmentTargets, bounds, checkLink, deviceOf, endpointInfo, netName, snapAxis, symbol, wire,
   type Endpoint, type Point, type Project, type Tip } from './editor.ts'
 import { dash, familyColor, Flag, PinMark } from './graphics.tsx'
 import type { Translate } from './i18n.ts'
@@ -11,7 +11,7 @@ type Props = {
   select: (s:Selection)=>void, pending?:Endpoint, pin:(end:Endpoint)=>void,
   add: (id:string, position:Point)=>void
 }
-type Drag = {pointer:number, start:Point, origin:Point, id?:string}
+type Drag = {pointer:number, start:Point, origin:Point, id?:string, targets?:ReturnType<typeof alignmentTargets>}
 type Camera = {x:number,y:number,z:number}
 
 export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
@@ -37,7 +37,6 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
   const box = bounds(items)
   const z = Math.min(width/box.w,height/box.h,1.4)
   const view = camera ?? {x:(width-box.w*z)/2-box.x*z,y:(height-box.h*z)/2-box.y*z,z}
-  const round = (n:number)=> snap ? Math.round(n/10)*10 : Math.round(n)
   function point(clientX:number,clientY:number):Point {
     const r = svg.current!.getBoundingClientRect()
     return [(clientX-r.left-view.x)/view.z,(clientY-r.top-view.y)/view.z]
@@ -51,7 +50,8 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
     const item = e.button===0 ? p.instances.find(i=>i.id===id) : undefined
     if (e.button===0) select({item:item?.id})
     setCamera(view)
-    setDrag({pointer:e.pointerId, start:[e.clientX,e.clientY], origin:item?.position ?? [view.x,view.y], id:item?.id})
+    setDrag({pointer:e.pointerId, start:[e.clientX,e.clientY], origin:item?.position ?? [view.x,view.y],
+      id:item?.id, targets:item && snap ? alignmentTargets(p,item) : undefined})
     svg.current!.setPointerCapture(e.pointerId)
   }
   function onMove(e:PointerEvent) {
@@ -60,7 +60,8 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
     const dx=e.clientX-drag.start[0], dy=e.clientY-drag.start[1]
     if (!drag.id) setCamera({...view,x:drag.origin[0]+dx,y:drag.origin[1]+dy})
     else if (Math.hypot(dx,dy)>2) setPreview(move(p,drag.id,
-      [round(drag.origin[0]+dx/view.z),round(drag.origin[1]+dy/view.z)]))
+      [snapAxis(drag.origin[0]+dx/view.z,snap,drag.targets?.[0]),
+        snapAxis(drag.origin[1]+dy/view.z,snap,drag.targets?.[1])]))
     else setPreview(undefined)
   }
   const selected = p.connections.find(c=>c.id===selection.cable)
@@ -90,7 +91,7 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
         onDragOver={e=>e.preventDefault()} onDrop={e=>{
           e.preventDefault()
           const id = e.dataTransfer.getData('application/x-pedalcad')
-          if (id) {setCamera(view);add(id,point(e.clientX,e.clientY).map(round) as Point)}
+          if (id) {setCamera(view);add(id,point(e.clientX,e.clientY).map(n=>snapAxis(n,snap)) as Point)}
         }}
         onPointerDown={e=>start(e)} onPointerMove={onMove}
         onPointerCancel={()=>{setDrag(undefined);setPreview(undefined)}}

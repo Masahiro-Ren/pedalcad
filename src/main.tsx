@@ -8,7 +8,8 @@ import { cableAt, emptyProject, remove, samePin, searchLibrary, validateDevice }
 import { checkLink, deviceOf, endpointInfo, insert, join, netName, other, parseProject, reference,
   type Cable, type Device, type Endpoint, type Point, type Project } from './editor.ts'
 import { useProject } from './store.ts'
-import { languages, translator, type Key } from './i18n.ts'
+import { translator, type Key } from './i18n.ts'
+import { Menu, Settings } from './Menus.tsx'
 import './style.css'
 
 const host = window.desktop
@@ -45,6 +46,8 @@ function App() {
   },[])
   const [auto,autosave] = useState(localStorage.getItem('auto')!=='false')
   const [libraryReady,ready] = useState(false)
+  const [collapsed,setCollapsed] = useState(false)
+  const [settings,setSettings] = useState(false)
   const [personal,setPersonal] = useState<Device[]>([])
   const [query,search] = useState('')
   const [modal,editor] = useState<{source?:Device}>()
@@ -119,7 +122,7 @@ function App() {
   }
   async function addLibrary(d:Device) {
     await host.add(serialize(d))
-    setPersonal(prev=>[d,...prev]);search('');editor(undefined);report(undefined)
+    setPersonal(prev=>[d,...prev]);search('');setCollapsed(false);editor(undefined);report(undefined)
   }
   async function importComponent() {
     const file=await host.open('component')
@@ -164,7 +167,8 @@ function App() {
   function back(direction:'undo'|'redo') {select();step(direction)}
   useEffect(()=>{
     function keys(e:KeyboardEvent) {
-      if (modal||busy||e.isComposing||e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement) return
+      if (modal||settings||busy||e.defaultPrevented||e.isComposing||e.target instanceof HTMLInputElement||
+          e.target instanceof HTMLSelectElement) return
       const k=e.key.toLowerCase()
       if (e.ctrlKey||e.metaKey) {
         if (k==='z') back(e.shiftKey?'redo':'undo')
@@ -192,28 +196,40 @@ function App() {
   }
 
   return <div className={'shell '+(theme==='system' ? osLight?'light':'dark' : theme)}>
-    <header>
-      <img src={icon} width="35" height="35" alt=""/><b className="brand">PedalCAD</b>
-      <span className="divider"/>
-      <button onClick={()=>void fileAction(()=>load('new'))}>{t('new')}</button>
-      <button onClick={()=>void fileAction(()=>load('open'))}>{t('open')}</button>
-      <button className="primary" onClick={()=>void fileAction(save)}>{t('save')}</button>
-      <span className="divider"/>
-      <button title={t('undo')} aria-label={t('undo')} className="history" disabled={!history.past.length} onClick={()=>back('undo')}>↶</button>
-      <button title={t('redo')} aria-label={t('redo')} className="history" disabled={!history.future.length} onClick={()=>back('redo')}>↷</button>
-      <span className="grow"/>
-      <b className="projectName" onClick={()=>select()}>{dirty?'• ':''}{p.name||t('untitled')}</b>
-      <span className="grow"/>
-      <select value={theme} aria-label={t('system')} onChange={e=>setTheme(e.target.value)}>
-        {(['system','dark','light'] as const).map(key=><option key={key} value={key}>{t(key)}</option>)}
-      </select>
-      <select value={lang} aria-label="Language" onChange={e=>language(Number(e.target.value))}>
-        {languages.map((name,i)=><option key={i} value={i}>{name}</option>)}
-      </select>
+    <header className="appBar">
+      <div className="row">
+        <img src={icon} width="35" height="35" alt=""/><b className="brand">PedalCAD</b>
+        <span className="divider"/>
+        <Menu t={t} id="project" disabled={busy} actions={[
+          {id:'new',shortcut:'N',run:()=>fileAction(()=>load('new'))},
+          {id:'open',shortcut:'O',run:()=>fileAction(()=>load('open'))},
+          {id:'save',shortcut:'S',run:()=>fileAction(save)}
+        ]}/>
+        <Menu t={t} id="libraryMenu" disabled={busy||!libraryReady} actions={[
+          {id:'create',run:()=>editor({})},
+          {id:'import',run:()=>fileAction(importComponent)}
+        ]}/>
+        <button id="settings" aria-haspopup="dialog" onClick={()=>setSettings(true)}>{t('settings')}</button>
+      </div>
+      <button className="projectName" onClick={()=>select()}>{dirty?'• ':''}{p.name||t('untitled')}</button>
+      <div className="row">
+        <button title={t('undo')} aria-label={t('undo')} className="history" disabled={!history.past.length} onClick={()=>back('undo')}>↶</button>
+        <button title={t('redo')} aria-label={t('redo')} className="history" disabled={!history.future.length} onClick={()=>back('redo')}>↷</button>
+      </div>
     </header>
     <main>
-      <aside className="library">
-        <div className="row"><h2>{t('library')}</h2><span className="grow"/><small>{devices.length}</small></div>
+      <aside className={collapsed?'library collapsed':'library'} aria-label={t('library')}>
+        <div className="row">
+          {!collapsed && <><h2>{t('library')}</h2><span className="grow"/><small>{devices.length}</small></>}
+          <button className="toggleLibrary" aria-expanded={!collapsed} onClick={()=>setCollapsed(!collapsed)}
+            title={t(collapsed?'showLibrary':'hideLibrary')} aria-label={t(collapsed?'showLibrary':'hideLibrary')}>
+            <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <rect x="1.75" y="2.75" width="16.5" height="14.5" rx="2"/>
+              <path d="M7 3v14"/>
+              <path d={collapsed?'m11 7 3 3-3 3':'m14 7-3 3 3 3'}/>
+            </svg>
+          </button>
+        </div>
         <input className="search" type="search" value={query} placeholder={t('search')} onChange={e=>search(e.target.value)}/>
         <div className="catalog">
           {!devices.length && <p>{t('none')}</p>}
@@ -231,10 +247,6 @@ function App() {
               </div>)}
             </section>
           })}
-        </div>
-        <div className="actions">
-          <button className="primary" disabled={!libraryReady} onClick={()=>editor({})}>+ {t('create')}</button>
-          <button disabled={!libraryReady} onClick={()=>void fileAction(importComponent)}>{t('import')}</button>
         </div>
       </aside>
       <Canvas key={session} {...{p,commit,t,selection,select,pending,pin,add}}/>
@@ -288,6 +300,7 @@ function App() {
     <footer><span role="status" className={notice?'warning':''}>{notice?t(notice):pending?t('wiring'):t('hint')}</span>
       <span className="grow"/><strong>{p.instances.length} {t('devices')}</strong> · {p.connections.length} {t('cables')}</footer>
     {modal && <ComponentEditor source={modal.source} t={t} save={addLibrary} cancel={()=>editor(undefined)}/>}
+    {settings && <Settings {...{t,theme,setTheme,lang,language}} close={()=>setSettings(false)}/>}
   </div>
 }
 

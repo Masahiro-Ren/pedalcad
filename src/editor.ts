@@ -133,8 +133,43 @@ export function symbol(d: Device, item: Item) {
   return {x,y,w,h,tips,item,d}
 }
 
+// Compute once at drag start. Align the actual pins, even when their offsets
+// or a saved project's coordinates aren't multiples of the grid spacing.
+export function alignmentTargets(p: Project, item: Item) {
+  const targets: [number[], number[]] = [[], []]
+  for (const a of symbol(deviceOf(p,item),item).tips) {
+    const cable = cableAt(p,a.pin)
+    if (!cable) continue
+    const end = other(cable,a.pin)
+    if (end.instanceId === item.id) continue
+    const peer = endpointInfo(p,end)
+    const b = symbol(peer.d,peer.item).tips.find(t=>t.pin.portId===end.portId)!
+    const [ax,ay] = sideNormal[a.side], [bx,by] = sideNormal[b.side]
+    if (ax*bx === -1) targets[1].push(b.y-(a.y-item.position[1]))
+    if (ay*by === -1) targets[0].push(b.x-(a.x-item.position[0]))
+  }
+  return targets
+}
+
+export function snapAxis(value: number, enabled: boolean, targets: number[] = []) {
+  if (!enabled) return Math.round(value)
+  const step = 10
+  let result = Math.round(value/step)*step
+  let distance = step/2
+  for (const target of targets) {
+    const gap = Math.abs(value-target)
+    if (gap<=distance) {
+      result = target
+      distance = gap
+    }
+  }
+  return result
+}
+
 export function wire(a: Tip, b: Tip) {
   const [ax,ay] = sideNormal[a.side], [bx,by] = sideNormal[b.side]
+  if (ax*bx===-1 && a.y===b.y && (b.x-a.x)*ax>0) return 'M'+a.x+' '+a.y+'H'+b.x
+  if (ay*by===-1 && a.x===b.x && (b.y-a.y)*ay>0) return 'M'+a.x+' '+a.y+'V'+b.y
   const x = a.x+ax*10, y = a.y+ay*10, u = b.x+bx*10, v = b.y+by*10
   // Leave both same-facing pins on their outward side before crossing the
   // space between rows. A single midpoint bend would go through a symbol.

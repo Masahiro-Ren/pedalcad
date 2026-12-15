@@ -9,12 +9,16 @@ PedalCAD is an offline desktop pedalboard designer in early development. Its fir
 With project dependencies and the Electron runtime installed, run `npm start` from this repository. This builds the React interface and opens the Electron window. On Windows PowerShell use `npm.cmd` for npm commands.
 
 1. Start with **Sunday Set**. Select a device to inspect its jacks. Toggle **Power wires** and **Junction wires** to expand the paired labels.
-2. Choose **New** for a blank project. Use **New component** or the copy button beside a library entry. Set the brand, model and ports. Drag pin tips in the symbol preview or enter their offsets.
+2. Choose **Project → New** for a blank project. Use **Library → New component** or the copy button beside a library entry. Set the brand, model and ports. Drag pin tips in the symbol preview or enter their offsets.
 3. Click the saved library entry twice to add two copies. Click OUT on the first, then IN on the second. Drag a component, scroll to zoom, drag the background to pan or use **Fit**. Escape cancels a pending connection.
 4. Click a cable to disconnect or rename it. Use the curved arrows to undo and redo. Click the empty canvas to edit the project name or toggle automatic recovery.
-5. Use **Save as…** to write a `.pedalcad` file. Open it again with **Open**. Component definitions travel with the project. Select a device and use **Export JSON** to share an individual definition.
+5. Use **Project → Save as…** to write a `.pedalcad` file. Open it again with **Project → Open**. Component definitions travel with the project. Select a device and use **Export JSON** to share an individual definition, or choose **Library → Import** to add one.
 
-The interface includes English, Japanese and Simplified Chinese. The default theme follows the OS. Choose Studio dark or Paper light for a manual override.
+With **Snap** on, drag a device until its connected pins line up with the facing pins on another device. The cable straightens automatically. Turn **Snap** off for fine positioning.
+
+Use the button beside **Device library** to collapse or reopen the sidebar. Its search text is preserved.
+
+Open **Settings** to switch between English, Japanese and Simplified Chinese. The default theme follows the OS. Choose Studio dark or Paper light for a manual override.
 
 ## Local data and limitations
 

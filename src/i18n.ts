@@ -1,5 +1,10 @@
 const messages = {
   library:['Device library','機器ライブラリ','设备库'],
+  libraryMenu:['Library','ライブラリ','设备库'],
+  hideLibrary:['Hide device library','機器ライブラリを隠す','收起设备库'],
+  showLibrary:['Show device library','機器ライブラリを表示','展开设备库'],
+  settings:['Settings','設定','设置'], theme:['Theme','テーマ','主题'],
+  language:['Language','言語','语言'], close:['Close','閉じる','关闭'],
   search:['Search devices…','機器を検索…','搜索设备…'],
   create:['New component','新しい機器','新建设备'],
   add:['Add to schematic','回路図に追加','添加到原理图'],

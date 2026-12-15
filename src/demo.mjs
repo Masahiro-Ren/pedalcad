@@ -254,13 +254,13 @@ function endpoint(ref) {
 export function sundaySet() {
   let project = emptyProject();
   const placements = [
-    ["P01", "demo.ember", [140,291]],
-    ["P02", "demo.drift", [410,291]],
-    ["P03", "demo.bloom", [680,291]],
-    ["PS1", "northline.rail-4", [410,76]],
-    ["M01", "keyframe.cue", [140,522]],
-    ["X01", "pivot.glide", [680,522]],
-    ["JB1", "loopline.link-2", [410,522]],
+    ["P01", "demo.ember", [140,290]],
+    ["P02", "demo.drift", [410,290]],
+    ["P03", "demo.bloom", [680,290]],
+    ["PS1", "northline.rail-4", [410,80]],
+    ["M01", "keyframe.cue", [140,520]],
+    ["X01", "pivot.glide", [680,520]],
+    ["JB1", "loopline.link-2", [410,520]],
   ];
   for (const [id, definitionId, position] of placements) {
     project = place(project, library.find(item => item.id === definitionId), id, position);
