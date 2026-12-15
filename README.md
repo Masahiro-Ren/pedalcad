@@ -102,3 +102,7 @@ The desktop test uses an isolated profile under `out/`, substitutes paths for na
 [MIT](LICENSE)
 
 The PedalCAD application icon was generated using OpenAI's image generation tools.
+
+## Special Thanks
+
+**GPT Astra 6.3**
