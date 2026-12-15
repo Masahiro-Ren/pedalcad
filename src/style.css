@@ -51,6 +51,8 @@ header img{border-radius:8px;object-fit:contain}
 [role=menuitem]{display:flex;align-items:center;justify-content:space-between;gap:24px;white-space:nowrap;
   padding:8px 10px;font-weight:500;width:100%;text-align:left}
 [role=menuitem]:focus-visible{outline-offset:-2px;background:var(--raise)}
+[role=menuitem][aria-disabled=true]{opacity:.45;cursor:default}
+[data-action=cableList]{border-top:1px solid var(--line);border-radius:0 0 5px 5px;margin-top:4px}
 kbd{color:var(--soft);font:12px system-ui}
 .brand{font-size:19px;letter-spacing:-.65px}
 .divider{height:24px;border-left:1px solid var(--line);margin:0 7px}

@@ -281,3 +281,25 @@ export function sundaySet() {
   }
   return project;
 }
+
+// Hand-placed reference layout for the example, in millimetres. The route
+// waypoints follow the same source-to-destination order as sundaySet().
+export function wiredExample() {
+  const p = sundaySet();
+  const centers = {P01:[330,145], P02:[200,145], P03:[70,145], PS1:[200,35],
+    M01:[90,272.5], X01:[305,285], JB1:[200,280]};
+  /** @type {[number, number][][]} */
+  const paths = [
+    [[285,125],[285,215],[245,215],[245,125]],
+    [[155,125],[155,215],[115,215],[115,125]],
+    [[245,75],[330,75]], [[215,75],[200,75]], [[185,75],[70,75]],
+    [[115,225],[185,225]], [[305,225],[215,225]],
+    [[255,280],[255,345],[360,345],[360,125]],
+    [[20,125],[20,320],[150,320],[150,280]]
+  ];
+  return {...p, name:"Sunday Set", board:{
+    width:400, depth:360, dimensions:[],
+    placements:p.instances.map(({id}) => ({id, center:centers[id], rotation:0, locked:false})),
+    routes:p.connections.map(({id},i) => ({id, bends:paths[i], slack:20, locked:false, stale:false}))
+  }};
+}

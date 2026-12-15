@@ -2,9 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { languages, type Translate } from './i18n.ts'
 
 type Action = {
-  id: 'new' | 'open' | 'save' | 'create' | 'import'
+  id: 'new' | 'open' | 'save' | 'saveAs' | 'cableList' | 'create' | 'import'
   run: () => void
   shortcut?: string
+  disabled?: boolean
 }
 
 export function Menu({id, t, actions, disabled}:{
@@ -54,9 +55,11 @@ export function Menu({id, t, actions, disabled}:{
     </button>
     {open && <div ref={list} role="menu" aria-labelledby={id}>
       {actions.map(action=><button key={action.id} role="menuitem" tabIndex={-1}
-        data-action={action.id} onClick={()=>{close();action.run()}}>
+        data-action={action.id} aria-disabled={action.disabled} onClick={()=>{
+          if (!action.disabled) {close();action.run()}
+        }}>
         {t(action.id)}
-        {action.shortcut && <kbd>{modifier}{action.shortcut}</kbd>}
+        {action.shortcut && <kbd>{modifier}{modifier==='⌘'?action.shortcut.replace('Shift+','⇧'):action.shortcut}</kbd>}
       </button>)}
     </div>}
   </div>

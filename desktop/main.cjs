@@ -7,6 +7,10 @@ const { readLibrary, writeDocument } = require('./files.cjs')
 let win
 let modified = false
 let warning = ''
+// Keep paths in the main process. An invalid file must not replace the
+// current save target while the renderer is still validating its contents.
+let currentProject
+let pendingProject
 const libraryFolder = () => path.join(app.getPath('userData'), 'components')
 function format(kind) {
   if (kind === 'project') return { name: 'PedalCAD', extensions: ['pedalcad'] }
@@ -19,16 +23,29 @@ ipcMain.handle('open', async (_, kind) => {
     properties: ['openFile'], filters: kind === 'project' ? [file, {name:'Backup', extensions:['bak']}] : [file]
   })
   if (canceled) return null
-  return { name: path.basename(filePaths[0]), json: await fs.readFile(filePaths[0], 'utf8') }
+  const selected = filePaths[0]
+  const json = await fs.readFile(selected, 'utf8')
+  if (kind === 'project') pendingProject = path.extname(selected).toLowerCase() === '.pedalcad' ? selected : undefined
+  return { name: path.basename(selected), json }
 })
-ipcMain.handle('save', async (_, kind, data, name) => {
-  const file = format(kind)
+ipcMain.on('project-changed', (_, opened) => {
+  currentProject = opened ? pendingProject : undefined
+  pendingProject = undefined
+})
+ipcMain.handle('save', async (_, kind, data, name, overwrite) => {
+  if (kind === 'project' && overwrite && currentProject) {
+    const target = currentProject
+    await writeDocument(target, data, true)
+    return path.basename(target)
+  }
+  const file = kind === 'cables' ? {name:'CSV', extensions:['csv']} : format(kind)
   const safeName = String(name).replace(/[\\/:*?"<>|]/g, '_').slice(0, 96)
   const { canceled, filePath } = await dialog.showSaveDialog(win, {
     defaultPath: safeName + '.' + file.extensions[0], filters: [file]
   })
   if (canceled) return null
   await writeDocument(filePath, data, kind === 'project')
+  if (kind === 'project') currentProject = filePath
   return path.basename(filePath)
 })
 ipcMain.handle('library', () => readLibrary(libraryFolder()))
@@ -52,6 +69,9 @@ function createWindow() {
       contextIsolation: true, nodeIntegration: false, sandbox: true }
   })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.webContents.on('did-start-navigation', (_, _url, inPlace, mainFrame) => {
+    if (mainFrame && !inPlace) currentProject = pendingProject = undefined
+  })
   win.webContents.on('will-navigate', e => e.preventDefault())
   win.on('close', e => {
     if (modified && dialog.showMessageBoxSync(win, {

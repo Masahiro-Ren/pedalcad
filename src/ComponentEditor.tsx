@@ -3,6 +3,7 @@ import { families, kinds, validateDevice } from './model.mjs'
 import { pinsFor, symbol, type Device, type Port, type Side, type SymbolPin } from './editor.ts'
 import type { Key, Translate } from './i18n.ts'
 import { Pedal, PinMark } from './graphics.tsx'
+import { jackPosition, jackSides } from './board.ts'
 
 const sides:Side[] = ['left','right','top','bottom']
 const uid = () => crypto.randomUUID()
@@ -48,6 +49,11 @@ export function ComponentEditor({source,t,cancel,save}:Props) {
   }
   async function submit() {
     const device = {...d,symbolPins:pins,brand:d.brand.trim(),model:d.model.trim(),
+      ports:d.ports.map(port=>{
+        if (!d.footprintMm) return port
+        const {pos,exit}=jackPosition(d,port)
+        return {...port,jackMm:pos,exit}
+      }),
       tags:tags.split(/[,，、]/).map(s=>s.trim()).filter(Boolean)}
     try { validateDevice(device) } catch (err) {report(t('invalid')+' · '+(err as Error).message);return}
     wait(true)
@@ -83,6 +89,7 @@ export function ComponentEditor({source,t,cancel,save}:Props) {
           {d.ports.map(port=>{
             const {id,role,family} = port, loc = pin(id)
             const update = (values:Partial<Port>)=>updatePort(id,values)
+            const {pos,exit}=jackPosition(d,port)
             return <div className="portEdit" key={id}>
               <label>{t('name')}<input required value={port.label} onChange={e=>update({label:e.target.value})}/></label>
               <label>{t('signal')}<select value={family} onChange={e=>update({family:e.target.value as Port['family'],
@@ -101,6 +108,22 @@ export function ComponentEditor({source,t,cancel,save}:Props) {
               <label>{t('offset')}<input type="number" min="-500" max="500" value={loc.offset}
                 onChange={e=>setPin(id,{offset:Number(e.target.value)})}/></label>
               <span/>
+              {d.footprintMm && <div className="jackEdit">
+                <small>{t('jack')}</small>
+                {(['width','depth'] as const).map((k,i)=><label key={k}>{i?'Y':'X'}
+                  <input type="number" step=".1" min="0" max={d.footprintMm?.[k]} value={pos[i]}
+                    onChange={e=>{
+                      const next:[number,number]=[...pos]
+                      next[i]=Number(e.target.value)
+                      update({jackMm:next})
+                    }}/>
+                </label>)}
+                <label>{t('exit')}<select value={exit} onChange={e=>update({exit:e.target.value})}>
+                  {jackSides.map(side=><option key={side} value={side}>{t(side)}</option>)}
+                </select></label>
+                <label>{t('lead')} (mm)<input type="number" min=".1" step=".1" value={port.fixedMm??''}
+                  onChange={e=>update({fixedMm:Number(e.target.value)||undefined})}/></label>
+              </div>}
               {family==='dc' && (['voltage','currentMa'] as const).map(k=>
                 <label key={k}>{k==='voltage'?'V':'mA'}<input type="number" min=".1" step=".1" value={port.specs?.[k]??''}
                   onChange={e=>update({specs:{...port.specs,[k]:Number(e.target.value)||undefined}})}/></label>)}

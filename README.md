@@ -1,6 +1,6 @@
 # PedalCAD
 
-PedalCAD is an offline desktop pedalboard designer in early development. Its first editor connects audio, DC power, MIDI and expression ports on a schematic. Physical placement and cable lengths come later.
+PedalCAD is an offline desktop pedalboard designer in early development. Connect audio, DC power, MIDI and expression ports on a schematic, then place the same devices on a board and plan cable lengths.
 
 ![PedalCAD showing the Sunday Set schematic with seven devices, the device library on the left and the selected Drift pedal's connections on the right](assets/sunday-set.png)
 
@@ -12,13 +12,29 @@ With project dependencies and the Electron runtime installed, run `npm start` fr
 2. Choose **Project → New** for a blank project. Use **Library → New component** or the copy button beside a library entry. Set the brand, model and ports. Drag pin tips in the symbol preview or enter their offsets.
 3. Click the saved library entry twice to add two copies. Click OUT on the first, then IN on the second. Drag a component, scroll to zoom, drag the background to pan or use **Fit**. Escape cancels a pending connection.
 4. Click a cable to disconnect or rename it. Use the curved arrows to undo and redo. Click the empty canvas to edit the project name or toggle automatic recovery.
-5. Use **Project → Save as…** to write a `.pedalcad` file. Open it again with **Project → Open**. Component definitions travel with the project. Select a device and use **Export JSON** to share an individual definition, or choose **Library → Import** to add one.
+5. Use **Project → Save** (Ctrl+S or ⌘S) to save your current `.pedalcad` file. The first save asks for a location. **Save as…** (Ctrl+Shift+S or ⇧⌘S) switches to a new file. Use **Project → Open** to reopen a project. Component definitions travel with the project. Select a device and use **Export JSON** to share an individual definition, or choose **Library → Import** to add one.
 
 With **Snap** on, drag a device until its connected pins line up with the facing pins on another device. The cable straightens automatically. Turn **Snap** off for fine positioning.
 
 Use the button beside **Device library** to collapse or reopen the sidebar. Its search text is preserved.
 
 Open **Settings** to switch between English, Japanese and Simplified Chinese. The default theme follows the OS. Choose Studio dark or Paper light for a manual override.
+
+## Lay out a board
+
+Choose **Board** at the top right. Devices start beside the board. Thin white lines show the schematic connections that still need a physical route. To explore a finished layout, click the project name in **Schematic** and choose **Open wired board example**.
+
+![Sunday Set in Board with seven devices, nine hand-routed cables and separate totals for detachable cables and a fixed lead](assets/sunday-board.png)
+
+1. Click the background to set the board size. Drag devices inside the silver rim or enter their center coordinates in millimetres. Use **R** to rotate, **L** to lock and **F** to fit the view. Snap uses a 5 mm grid. Shift and an arrow key move by 0.1 mm.
+2. In **Move** mode (**V**), select a white line and press **W**. Alternatively, press **W** first and click either connected jack. Click to add bends and click the highlighted destination jack to finish. Backspace removes the last bend and Escape cancels.
+3. Drag a bend, double-click a segment to insert a bend or right-click a bend to remove it. **L** locks a selected route. Delete removes only the physical route. Disconnect devices in **Schematic**.
+4. Press **M** and click two points to add a dimension. Drag the background in Move mode or use the middle mouse button to pan. Scroll to zoom.
+5. Set extra slack per cable. Choose **Project → Export cable list · CSV** from either view. Save the project to preserve the board, measurements, locks and routes. Moving a schematic symbol leaves lengths unchanged. Moving a physical device marks its routed cables for review.
+
+The editor estimates 2D jack-to-jack length plus slack (initially 20 mm). Vertical travel, bend radii and plug internals are omitted. Check clearances and jack positions against the hardware. For custom components enter jack coordinates from the enclosure's upper left. Older definitions without jack coordinates use estimated positions and their runs stay out of the purchase total.
+
+The [wired example](src/demo.mjs) needs 1,880 mm of detachable cable. Its fixed lead uses 145 mm of the available 300 mm. Fixed leads, unrouted cables and runs needing review are excluded from the CSV **Buy (mm)** column.
 
 ## Local data and limitations
 
@@ -43,7 +59,7 @@ npm run test:desktop
 
 ## Desktop roadmap
 
-The editor uses Electron, TypeScript, React, Vite, CSS, SVG and Zustand. Multi-selection, annotations, detailed connector geometry and the physical board editor are still pending. Early test releases will target portable packages for Windows, macOS and Linux. No release binary has been published.
+The editor uses Electron, TypeScript, React, Vite, CSS, SVG and Zustand. The board editor supports a single flat rectangular surface and manual routing. Automatic routing, detailed connector geometry and 3D views are future work. Early test releases will target portable packages for Windows, macOS and Linux. No release binary has been published.
 
 ## License
 

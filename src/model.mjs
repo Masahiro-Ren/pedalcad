@@ -60,6 +60,7 @@ export function validateDevice(device) {
       if (port.specs.polarity !== undefined) text(port.specs.polarity, "Polarity");
     }
     if (port.fixedMm !== undefined) positive(port.fixedMm, "Lead length");
+    if (port.exit !== undefined) text(port.exit, "Jack direction");
     if (jackMm !== undefined) {
       requireValue(size && Array.isArray(jackMm) && jackMm.length === 2 &&
         jackMm.every(v => Number.isFinite(v) && v >= 0) &&
@@ -150,13 +151,25 @@ export function move(project, id, position) {
     item.id === id ? { ...item, position: [...position] } : item) };
 }
 
+function pruneBoard(project) {
+  if (!project.board) return project;
+  const board = project.board;
+  return { ...project, board: { ...board,
+    placements: board.placements.filter(p => project.instances.some(i => i.id === p.id)),
+    routes: board.routes.filter(r => project.connections.some(c => c.id === r.id)) } };
+}
+
+export function disconnect(project, id) {
+  return pruneBoard({ ...project, connections: project.connections.filter(c => c.id !== id) });
+}
+
 export function remove(project, id) {
   const instances = project.instances.filter(item => item.id !== id);
-  return {
+  return pruneBoard({
     ...project, instances,
     definitions: project.definitions.filter(d => instances.some(item => item.definitionId === d.id)),
     connections: project.connections.filter(c => c.from.instanceId !== id && c.to.instanceId !== id)
-  };
+  });
 }
 
 export function samePin(a, b) {
@@ -212,6 +225,29 @@ export function trace(project, start) {
   return { pins, cables: [...cables] };
 }
 
+function validateBoard({board, instances, connections}) {
+  const mm = n => Number.isFinite(n) && Math.abs(n) <= 100000 && Number.isInteger(n * 10);
+  const point = p => Array.isArray(p) && p.length === 2 && p.every(mm);
+  requireValue(board && [board.width, board.depth].every(n => mm(n) && n > 12), "Invalid board size");
+  uniqueIds(board.placements, "placement");
+  uniqueIds(board.routes, "route");
+  const placed = new Set();
+  for (const part of board.placements) {
+    requireValue(instances.some(i => i.id === part.id) && point(part.center) &&
+      [0,90,180,270].includes(part.rotation) && typeof part.locked === "boolean", "Invalid placement");
+    placed.add(part.id);
+  }
+  for (const r of board.routes) {
+    const c = connections.find(c => c.id === r.id);
+    requireValue(c && typeof r.locked === "boolean" && typeof r.stale === "boolean" &&
+      mm(r.slack) && r.slack >= 0 && (r.bends === null ? !r.locked && !r.stale :
+        Array.isArray(r.bends) && r.bends.every(point) && placed.has(c.from.instanceId) &&
+        placed.has(c.to.instanceId)), "Invalid board route");
+  }
+  requireValue(Array.isArray(board.dimensions) && board.dimensions.every(pair =>
+    Array.isArray(pair) && pair.length === 2 && pair.every(point)), "Invalid dimensions");
+}
+
 export function readProject(json) {
   const project = JSON.parse(json);
   requireValue(project?.schemaVersion === 1, "Unsupported project format");
@@ -231,5 +267,6 @@ export function readProject(json) {
     requireValue(validated.family === cable.family && samePin(validated.from, cable.from),
       "Connection family or direction does not match the ports");
   }
+  if (project.board !== undefined) validateBoard(project);
   return project;
 }

@@ -1,16 +1,20 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
 import { Canvas, type Selection } from './Canvas.tsx'
+import { BoardEditor } from './BoardEditor.tsx'
+import { cableList, layout } from './board.ts'
+import { Icon } from './BoardArt.tsx'
 import { ComponentEditor } from './ComponentEditor.tsx'
 import { Pedal, familyColor } from './graphics.tsx'
-import { library, sundaySet } from './demo.mjs'
-import { cableAt, emptyProject, remove, samePin, searchLibrary, validateDevice } from './model.mjs'
+import { library, sundaySet, wiredExample } from './demo.mjs'
+import { cableAt, disconnect, emptyProject, remove, samePin, searchLibrary, validateDevice } from './model.mjs'
 import { checkLink, deviceOf, endpointInfo, insert, join, netName, other, parseProject, reference,
   type Cable, type Device, type Endpoint, type Point, type Project } from './editor.ts'
 import { useProject } from './store.ts'
 import { translator, type Key } from './i18n.ts'
 import { Menu, Settings } from './Menus.tsx'
 import './style.css'
+import './board.css'
 
 const host = window.desktop
 const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')!.href
@@ -55,6 +59,8 @@ function App() {
   const [pending,wire] = useState<Endpoint>()
   const [notice,report] = useState<Key>()
   const [session,reframe] = useState(0)
+  const [board,setBoard] = useState(false)
+  const [boardSession,resetBoard] = useState(0)
   const [busy,wait] = useState(false)
   const {history,saved,commit,markSaved,reset,step} = useProject()
   const p = history.current
@@ -66,12 +72,14 @@ function App() {
   const cable = p.connections.find(c=>c.id===selection.cable)
 
   function select(s:Selection={}) {choose(s);wire(undefined);report(undefined)}
-  function replace(next:Project, recovered=false) {
-    reset(next,recovered);select();reframe(n=>n+1)
+  function replace(next:Project, source:'new'|'open'|'recovery'='new') {
+    host.projectChanged(source==='open')
+    setBoard(!!next.board);resetBoard(n=>n+1)
+    reset(next,source==='recovery');select();reframe(n=>n+1)
   }
   useEffect(()=>{
     if (initialRecovery && confirm(t('recover'))) {
-      try { replace(parseProject(initialRecovery),true) } catch { report('invalid') }
+      try { replace(parseProject(initialRecovery),'recovery') } catch { report('invalid') }
     }
     host.library().then(list=>{
       const loaded:Device[]=[]
@@ -107,18 +115,23 @@ function App() {
     wait(true);report(undefined)
     try { await action() } catch { report('failure') } finally {wait(false)}
   }
-  async function load(kind:'new'|'open'|'demo') {
+  async function load(kind:'new'|'open'|'demo'|'wired') {
     if (dirty && !confirm(t('discard'))) return
     if (kind==='new') replace(emptyProject())
+    else if (kind==='wired') replace(wiredExample())
     else if (kind==='demo') replace({...sundaySet(),name:'Sunday Set'})
     else {
       const file=await host.open('project')
       if (!file) return
-      try { replace(parseProject(file.json)) } catch {report('invalid')}
+      try { replace(parseProject(file.json),'open') } catch {report('invalid')}
     }
   }
-  async function save() {
-    if (await host.save('project',serialize(p),p.name||t('untitled'))) markSaved(p)
+  async function save(asCopy=false) {
+    const current=useProject.getState().history.current
+    if (await host.save('project',serialize(current),current.name||t('untitled'),!asCopy)) markSaved(current)
+  }
+  async function exportCables() {
+    await host.save('cables',cableList(layout(p)),(p.name||t('untitled'))+' - cables')
   }
   async function addLibrary(d:Device) {
     await host.add(serialize(d))
@@ -161,23 +174,30 @@ function App() {
   }
   function del() {
     if (item) commit(remove(p,item.id))
-    if (cable) commit({...p,connections:p.connections.filter(c=>c.id!==cable.id)})
+    if (cable) commit(disconnect(p,cable.id))
     select()
   }
   function back(direction:'undo'|'redo') {select();step(direction)}
   useEffect(()=>{
     function keys(e:KeyboardEvent) {
-      if (modal||settings||busy||e.defaultPrevented||e.isComposing||e.target instanceof HTMLInputElement||
-          e.target instanceof HTMLSelectElement) return
+      if (modal||settings||busy||e.defaultPrevented||e.isComposing) return
       const k=e.key.toLowerCase()
+      if ((e.ctrlKey||e.metaKey) && k==='s') {
+        e.preventDefault()
+        // Inspector fields commit their final value on blur.
+        if (e.target instanceof HTMLInputElement) e.target.blur()
+        void fileAction(()=>save(e.shiftKey))
+        return
+      }
+      if (e.target instanceof HTMLInputElement||e.target instanceof HTMLSelectElement) return
       if (e.ctrlKey||e.metaKey) {
         if (k==='z') back(e.shiftKey?'redo':'undo')
         else if (k==='y') back('redo')
-        else if (k==='s') void fileAction(save)
         else if (k==='o') void fileAction(()=>load('open'))
         else if (k==='n') void fileAction(()=>load('new'))
         else return
-      } else if (k==='escape') select()
+      } else if (board) return
+      else if (k==='escape') select()
       else if (k==='delete'||k==='backspace') del()
       else return
       e.preventDefault()
@@ -203,7 +223,9 @@ function App() {
         <Menu t={t} id="project" disabled={busy} actions={[
           {id:'new',shortcut:'N',run:()=>fileAction(()=>load('new'))},
           {id:'open',shortcut:'O',run:()=>fileAction(()=>load('open'))},
-          {id:'save',shortcut:'S',run:()=>fileAction(save)}
+          {id:'save',shortcut:'S',run:()=>fileAction(save)},
+          {id:'saveAs',shortcut:'Shift+S',run:()=>fileAction(()=>save(true))},
+          {id:'cableList',disabled:!p.connections.length,run:()=>fileAction(exportCables)}
         ]}/>
         <Menu t={t} id="libraryMenu" disabled={busy||!libraryReady} actions={[
           {id:'create',run:()=>editor({})},
@@ -215,9 +237,15 @@ function App() {
       <div className="row">
         <button title={t('undo')} aria-label={t('undo')} className="history" disabled={!history.past.length} onClick={()=>back('undo')}>↶</button>
         <button title={t('redo')} aria-label={t('redo')} className="history" disabled={!history.future.length} onClick={()=>back('redo')}>↷</button>
+        <div className="views">
+          {(['schematic','board'] as const).map(view=><button key={view} id={view}
+            aria-pressed={board===(view==='board')} onClick={()=>{select(selection);setBoard(view==='board')}}>
+            <Icon name={view}/>{t(view)}
+          </button>)}
+        </div>
       </div>
     </header>
-    <main>
+    <main hidden={board}>
       <aside className={collapsed?'library collapsed':'library'} aria-label={t('library')}>
         <div className="row">
           {!collapsed && <><h2>{t('library')}</h2><span className="grow"/><small>{devices.length}</small></>}
@@ -292,13 +320,16 @@ function App() {
           <div className="stack">
             <label className="row"><input type="checkbox" checked={auto} onChange={e=>autosave(e.target.checked)}/>{t('autosave')}</label>
             <button onClick={()=>void fileAction(()=>load('demo'))}>{t('demo')}</button>
+            <button id="wiredDemo" onClick={()=>void fileAction(()=>load('wired'))}>{t('wiredDemo')}</button>
             <small>{t('select')}</small>
           </div>
         </section>}
       </aside>
     </main>
-    <footer><span role="status" className={notice?'warning':''}>{notice?t(notice):pending?t('wiring'):t('hint')}</span>
-      <span className="grow"/><strong>{p.instances.length} {t('devices')}</strong> · {p.connections.length} {t('cables')}</footer>
+    <BoardEditor key={boardSession} active={board} disabled={busy||!!modal||settings}
+      {...{p,commit,t,selection,select,notice}}/>
+    {!board && <footer><span role="status" className={notice?'warning':''}>{notice?t(notice):pending?t('wiring'):t('hint')}</span>
+      <span className="grow"/><strong>{p.instances.length} {t('devices')}</strong> · {p.connections.length} {t('cables')}</footer>}
     {modal && <ComponentEditor source={modal.source} t={t} save={addLibrary} cancel={()=>editor(undefined)}/>}
     {settings && <Settings {...{t,theme,setTheme,lang,language}} close={()=>setSettings(false)}/>}
   </div>

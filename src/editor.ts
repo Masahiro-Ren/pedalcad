@@ -18,7 +18,10 @@ export type Device = {
 export type Item = { id: string, ref?: string, definitionId: string, revision: number, position: Point, label: string }
 export type Endpoint = {instanceId: string, portId: string}
 export type Cable = {id: string, from: Endpoint, to: Endpoint, family: Family, name?: string}
-export type Project = {schemaVersion: number, name?: string, definitions: Device[], instances: Item[], connections: Cable[]}
+export type Placement = {id:string, center:Point, rotation:number, locked:boolean}
+export type Route = {id:string, bends:Point[] | null, slack:number, locked:boolean, stale:boolean}
+export type Board = {width:number, depth:number, placements:Placement[], routes:Route[], dimensions:[Point,Point][]}
+export type Project = {schemaVersion: number, name?: string, definitions: Device[], instances: Item[], connections: Cable[], board?:Board}
 export type History = {past: Project[], current: Project, future: Project[]}
 export const initial = (current: Project): History => ({past: [], current, future: []})
 export function edit(h: History, current: Project): History {
