@@ -1,6 +1,6 @@
 {
   "name": "pedalcad",
-  "version": "0.2.0",
+  "version": "0.2.1-dev.0",
   "private": true,
   "description": "Offline desktop editor for guitar pedalboard schematics, physical layouts and cable length estimates.",
   "homepage": "https://github.com/Masahiro-Ren/pedalcad#readme",
@@ -18,6 +18,7 @@
   "files": [
     "assets/*.png",
     "desktop/*.cjs",
+    "examples/two-loops.pedalcad",
     "src",
     "tests",
     "index.html",

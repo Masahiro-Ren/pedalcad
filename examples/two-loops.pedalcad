@@ -1,0 +1,537 @@
+{
+  "schemaVersion": 1,
+  "definitions": [
+    {
+      "schemaVersion": 1,
+      "id": "demo.dual-loop",
+      "brand": "Demo Works",
+      "model": "Dual Loop",
+      "kind": "utility",
+      "revision": 1,
+      "color": "#75cdbc",
+      "tags": [
+        "loop switcher"
+      ],
+      "footprintMm": {
+        "width": 140,
+        "depth": 80,
+        "height": 40
+      },
+      "ports": [
+        {
+          "id": "send1",
+          "label": "SEND 1",
+          "family": "audio",
+          "role": "output",
+          "connector": "TS",
+          "jackMm": [
+            17.5,
+            0
+          ],
+          "exit": "top"
+        },
+        {
+          "id": "return1",
+          "label": "RTN 1",
+          "family": "audio",
+          "role": "input",
+          "connector": "TS",
+          "jackMm": [
+            52.5,
+            0
+          ],
+          "exit": "top"
+        },
+        {
+          "id": "send2",
+          "label": "SEND 2",
+          "family": "audio",
+          "role": "output",
+          "connector": "TS",
+          "jackMm": [
+            87.5,
+            0
+          ],
+          "exit": "top"
+        },
+        {
+          "id": "return2",
+          "label": "RTN 2",
+          "family": "audio",
+          "role": "input",
+          "connector": "TS",
+          "jackMm": [
+            122.5,
+            0
+          ],
+          "exit": "top"
+        }
+      ],
+      "symbolPins": [
+        {
+          "portId": "send1",
+          "side": "left",
+          "offset": -22
+        },
+        {
+          "portId": "return1",
+          "side": "right",
+          "offset": -22
+        },
+        {
+          "portId": "send2",
+          "side": "left",
+          "offset": 24
+        },
+        {
+          "portId": "return2",
+          "side": "right",
+          "offset": 24
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.lift",
+      "revision": 1,
+      "brand": "Demo Works",
+      "model": "Lift",
+      "kind": "effect",
+      "tags": [
+        "boost"
+      ],
+      "color": "#c2d47c",
+      "source": "Fictional example",
+      "footprintMm": {
+        "width": 60,
+        "depth": 110,
+        "height": 38
+      },
+      "ports": [
+        {
+          "id": "in",
+          "label": "IN",
+          "family": "audio",
+          "role": "input",
+          "connector": "TS",
+          "jackMm": [
+            60,
+            35
+          ],
+          "exit": "right"
+        },
+        {
+          "id": "out",
+          "label": "OUT",
+          "family": "audio",
+          "role": "output",
+          "connector": "TS",
+          "jackMm": [
+            0,
+            35
+          ],
+          "exit": "left"
+        },
+        {
+          "id": "dc",
+          "label": "DC IN",
+          "family": "dc",
+          "role": "input",
+          "connector": "Barrel",
+          "jackMm": [
+            30,
+            0
+          ],
+          "exit": "top",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "symbolPins": [
+        {
+          "portId": "in",
+          "side": "left",
+          "offset": 10
+        },
+        {
+          "portId": "out",
+          "side": "right",
+          "offset": 10
+        },
+        {
+          "portId": "dc",
+          "side": "top",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.ember",
+      "revision": 1,
+      "brand": "Demo Works",
+      "model": "Ember",
+      "kind": "effect",
+      "tags": [
+        "overdrive"
+      ],
+      "color": "#f5a45e",
+      "source": "Fictional example",
+      "footprintMm": {
+        "width": 60,
+        "depth": 110,
+        "height": 38
+      },
+      "ports": [
+        {
+          "id": "in",
+          "label": "IN",
+          "family": "audio",
+          "role": "input",
+          "connector": "TS",
+          "jackMm": [
+            60,
+            35
+          ],
+          "exit": "right"
+        },
+        {
+          "id": "out",
+          "label": "OUT",
+          "family": "audio",
+          "role": "output",
+          "connector": "TS",
+          "jackMm": [
+            0,
+            35
+          ],
+          "exit": "left"
+        },
+        {
+          "id": "dc",
+          "label": "DC IN",
+          "family": "dc",
+          "role": "input",
+          "connector": "Barrel",
+          "jackMm": [
+            30,
+            0
+          ],
+          "exit": "top",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "symbolPins": [
+        {
+          "portId": "in",
+          "side": "left",
+          "offset": 10
+        },
+        {
+          "portId": "out",
+          "side": "right",
+          "offset": 10
+        },
+        {
+          "portId": "dc",
+          "side": "top",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.tide",
+      "revision": 1,
+      "brand": "Demo Works",
+      "model": "Tide",
+      "kind": "effect",
+      "tags": [
+        "chorus"
+      ],
+      "color": "#67cfba",
+      "source": "Fictional example",
+      "footprintMm": {
+        "width": 60,
+        "depth": 110,
+        "height": 38
+      },
+      "ports": [
+        {
+          "id": "in",
+          "label": "IN",
+          "family": "audio",
+          "role": "input",
+          "connector": "TS",
+          "jackMm": [
+            60,
+            35
+          ],
+          "exit": "right"
+        },
+        {
+          "id": "out",
+          "label": "OUT",
+          "family": "audio",
+          "role": "output",
+          "connector": "TS",
+          "jackMm": [
+            0,
+            35
+          ],
+          "exit": "left"
+        },
+        {
+          "id": "dc",
+          "label": "DC IN",
+          "family": "dc",
+          "role": "input",
+          "connector": "Barrel",
+          "jackMm": [
+            30,
+            0
+          ],
+          "exit": "top",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "symbolPins": [
+        {
+          "portId": "in",
+          "side": "left",
+          "offset": 10
+        },
+        {
+          "portId": "out",
+          "side": "right",
+          "offset": 10
+        },
+        {
+          "portId": "dc",
+          "side": "top",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.bloom",
+      "revision": 1,
+      "brand": "Demo Works",
+      "model": "Bloom",
+      "kind": "effect",
+      "tags": [
+        "reverb"
+      ],
+      "color": "#bc9de9",
+      "source": "Fictional example",
+      "footprintMm": {
+        "width": 60,
+        "depth": 110,
+        "height": 38
+      },
+      "ports": [
+        {
+          "id": "in",
+          "label": "IN",
+          "family": "audio",
+          "role": "input",
+          "connector": "TS",
+          "jackMm": [
+            60,
+            35
+          ],
+          "exit": "right"
+        },
+        {
+          "id": "out",
+          "label": "OUT",
+          "family": "audio",
+          "role": "output",
+          "connector": "TS",
+          "jackMm": [
+            0,
+            35
+          ],
+          "exit": "left"
+        },
+        {
+          "id": "dc",
+          "label": "DC IN",
+          "family": "dc",
+          "role": "input",
+          "connector": "Barrel",
+          "jackMm": [
+            30,
+            0
+          ],
+          "exit": "top",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "symbolPins": [
+        {
+          "portId": "in",
+          "side": "left",
+          "offset": 10
+        },
+        {
+          "portId": "out",
+          "side": "right",
+          "offset": 10
+        },
+        {
+          "portId": "dc",
+          "side": "top",
+          "offset": 0
+        }
+      ]
+    }
+  ],
+  "instances": [
+    {
+      "id": "SW1",
+      "definitionId": "demo.dual-loop",
+      "revision": 1,
+      "label": "Dual Loop",
+      "position": [
+        370,
+        90
+      ]
+    },
+    {
+      "id": "P01",
+      "definitionId": "demo.lift",
+      "revision": 1,
+      "label": "Lift",
+      "position": [
+        220,
+        295
+      ]
+    },
+    {
+      "id": "P02",
+      "definitionId": "demo.ember",
+      "revision": 1,
+      "label": "Ember",
+      "position": [
+        520,
+        295
+      ]
+    },
+    {
+      "id": "P03",
+      "definitionId": "demo.tide",
+      "revision": 1,
+      "label": "Tide",
+      "position": [
+        220,
+        500
+      ]
+    },
+    {
+      "id": "P04",
+      "definitionId": "demo.bloom",
+      "revision": 1,
+      "label": "Bloom",
+      "position": [
+        520,
+        500
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "C1",
+      "family": "audio",
+      "from": {
+        "instanceId": "SW1",
+        "portId": "send1"
+      },
+      "to": {
+        "instanceId": "P01",
+        "portId": "in"
+      },
+      "display": "label",
+      "name": "L1_SEND"
+    },
+    {
+      "id": "C2",
+      "family": "audio",
+      "from": {
+        "instanceId": "P01",
+        "portId": "out"
+      },
+      "to": {
+        "instanceId": "P02",
+        "portId": "in"
+      }
+    },
+    {
+      "id": "C3",
+      "family": "audio",
+      "from": {
+        "instanceId": "P02",
+        "portId": "out"
+      },
+      "to": {
+        "instanceId": "SW1",
+        "portId": "return1"
+      },
+      "display": "label",
+      "name": "L1_RTN"
+    },
+    {
+      "id": "C4",
+      "family": "audio",
+      "from": {
+        "instanceId": "SW1",
+        "portId": "send2"
+      },
+      "to": {
+        "instanceId": "P03",
+        "portId": "in"
+      },
+      "display": "label",
+      "name": "L2_SEND"
+    },
+    {
+      "id": "C5",
+      "family": "audio",
+      "from": {
+        "instanceId": "P03",
+        "portId": "out"
+      },
+      "to": {
+        "instanceId": "P04",
+        "portId": "in"
+      }
+    },
+    {
+      "id": "C6",
+      "family": "audio",
+      "from": {
+        "instanceId": "P04",
+        "portId": "out"
+      },
+      "to": {
+        "instanceId": "SW1",
+        "portId": "return2"
+      },
+      "display": "label",
+      "name": "L2_RTN"
+    }
+  ],
+  "name": "Two Loops"
+}

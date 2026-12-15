@@ -319,5 +319,22 @@ async function run(win) {
   await key('n',true)
   assert.equal(await count('.device'),0)
   console.log('PASS desktop menus / settings / collapse / create / place / wire / disconnect / undo / save / reopen / import')
+
+  win.setSize(1480,940)
+  await settings('0','light')
+  openPath=path.resolve(__dirname,'../examples/two-loops.pedalcad')
+  await menu('project','open')
+  assert.equal(await count('.device'),5)
+  assert.equal(await count('.connection'),6)
+  assert.equal(await count('.netFlag'),8)
+  await click('.toggleLibrary')
+  await evaluate("document.querySelector('.netFlag').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+  await pause(80)
+  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('.traced .netFlag text'),n=>n.textContent)"),
+    ['L1_SEND','L1_SEND'])
+  await capture('two-loops')
+  await click('#board')
+  assert.equal(await count('.airwire'),6)
+  console.log('PASS Two Loops example / four label pairs / six board cables')
 }
 require('../desktop/main.cjs')
