@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { cableAt, move, samePin, trace } from './model.mjs'
-import { alignmentTargets, bounds, checkLink, deviceOf, endpointInfo, netName, snapAxis, symbol, wire,
+import { alignmentTargets, bounds, checkLink, deviceOf, netName, showFlags, snapAxis, symbol, wire,
   type Endpoint, type Point, type Project, type Tip } from './editor.ts'
 import { dash, familyColor, Flag, PinMark } from './graphics.tsx'
+import { flagLayout, includeFlags } from './flags.ts'
 import type { Translate } from './i18n.ts'
 
 export type Selection = {item?: string, cable?: string}
@@ -10,11 +11,12 @@ type Props = {
   p: Project, commit: (project:Project)=>void, t: Translate, selection: Selection,
   select: (s:Selection)=>void, pending?:Endpoint, pin:(end:Endpoint)=>void,
   add: (id:string, position:Point)=>void
+  labeling:boolean, toggleLabels:()=>void, editLabel:(pin:Endpoint)=>void
 }
 type Drag = {pointer:number, start:Point, origin:Point, id?:string, targets?:ReturnType<typeof alignmentTargets>}
 type Camera = {x:number,y:number,z:number}
 
-export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
+export function Canvas({p,commit,t,selection,select,pending,pin,add,labeling,toggleLabels,editLabel}:Props) {
   const svg = useRef<SVGSVGElement>(null)
   const [size,resize] = useState([1,1])
   const [camera,setCamera] = useState<Camera>()
@@ -34,7 +36,16 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
   const tips = items.flatMap(i=>i.tips)
   const tipOf = (end:Endpoint) => tips.find(tip=>samePin(tip.pin,end))!
   const [width,height] = size
-  const box = bounds(items)
+  const names=new Map<Tip,string>()
+  for (const c of project.connections) {
+    if (!showFlags(project,c,power,junction)) continue
+    const name=netName(project,c)
+    names.set(tipOf(c.from),name)
+    names.set(tipOf(c.to),name)
+  }
+  for (const label of project.labels??[]) names.set(tipOf(label.pin),label.name)
+  const flags=flagLayout(items,names)
+  const box = includeFlags(bounds(items),flags)
   const z = Math.min(width/box.w,height/box.h,1.4)
   const view = camera ?? {x:(width-box.w*z)/2-box.x*z,y:(height-box.h*z)/2-box.y*z,z}
   function point(clientX:number,clientY:number):Point {
@@ -69,7 +80,7 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
   function drawTip(tip:Tip) {
     const active = !!pending && (samePin(pending,tip.pin) || !checkLink(p,pending,tip.pin))
     const cable = cableAt(p,tip.pin)
-    return <g key={tip.port.id} className="pin" onPointerDown={e=>{
+    return <g key={tip.port.id} className="pin" onContextMenu={e=>{e.preventDefault();editLabel(tip.pin)}} onPointerDown={e=>{
       e.stopPropagation()
       if (e.button===0) { setMouse(undefined); pin(tip.pin) }
     }}>
@@ -80,8 +91,14 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
   return <section className="work">
     <div className="tools">
       <strong>{t('schematic')}</strong>
-      <label><input type="checkbox" checked={power} onChange={e=>setPower(e.target.checked)}/>{t('power')}</label>
-      <label><input type="checkbox" checked={junction} onChange={e=>setJunction(e.target.checked)}/>{t('junction')}</label>
+      <button id="labelTool" aria-pressed={labeling} onClick={toggleLabels} title={t('labelHint')}>
+        <svg width="18" height="16" viewBox="0 0 20 16" aria-hidden="true">
+          <path d="M1 8 7 2H19V14H7Z" fill="none" stroke="currentColor" strokeWidth="1.6"/>
+          <circle cx="7" cy="8" r="1.5" fill="currentColor"/>
+        </svg>{t('netLabel')} <kbd>L</kbd>
+      </button>
+      <label title={t('autoHint')}><input type="checkbox" checked={power} onChange={e=>setPower(e.target.checked)}/>{t('power')}</label>
+      <label title={t('autoHint')}><input type="checkbox" checked={junction} onChange={e=>setJunction(e.target.checked)}/>{t('junction')}</label>
       <label><input type="checkbox" checked={snap} onChange={e=>setSnap(e.target.checked)}/>{t('snap')}</label>
     </div>
     <div className="stage">
@@ -103,13 +120,12 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
         <g transform={'translate('+view.x+' '+view.y+') scale('+view.z+')'}>
           {project.connections.map(c=>{
             const a = tipOf(c.from), b = tipOf(c.to)
-            const isBox = [c.from,c.to].some(end=>endpointInfo(project,end).d.kind==='junction box')
-            const labels = isBox ? !junction : c.family==='dc' && !power
+            const first=flags.get(a),second=flags.get(b)
             const name = netName(project,c)
             const color = familyColor(c.family)
             return <g key={c.id} className={traced.includes(c.id)?'connection traced':'connection'}
-              onPointerDown={e=>{e.stopPropagation();select({cable:c.id})}}>
-              {labels ? <><Flag tip={a} name={name}/><Flag tip={b} name={name}/></> : <>
+              onPointerDown={e=>{e.stopPropagation();if (e.button===0) select({cable:c.id})}}>
+              {first && second ? <><Flag flag={first} selected={selected===c}/><Flag flag={second} selected={selected===c}/></> : <>
                 <path d={wire(a,b)} fill="none" stroke="transparent" strokeWidth="15"/>
                 <path d={wire(a,b)} fill="none" stroke={color} strokeWidth={traced.includes(c.id)?3:1.8}
                   strokeDasharray={dash[c.family]} strokeLinejoin="round" strokeLinecap="round"/>
@@ -117,6 +133,11 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add}:Props) {
               <title>{name}</title>
             </g>
           })}
+          {project.labels?.map(l=><g key={l.name} className="unpaired" onPointerDown={e=>{
+            e.stopPropagation();if (e.button===0) editLabel(l.pin)
+          }}>
+            <Flag flag={flags.get(tipOf(l.pin))!} unpaired/>
+          </g>)}
           {items.map(({item,d,x,y,w,h,tips:ports})=>{
             const active = selection.item===item.id
             const refY = ports.some(t=>t.side==='top' && t.x<x-15) ? y+h-12 : y-h+21

@@ -20,6 +20,14 @@ Use the button beside **Device library** to collapse or reopen the sidebar. Its 
 
 Open **Settings** to switch between English, Japanese and Simplified Chinese. The default theme follows the OS. Choose Studio dark or Paper light for a manual override.
 
+## Draw a loop with labels
+
+Use labels to draw a loop switcher and its effects in separate areas of the schematic. For example, label the switcher's SEND and the first effect's IN with `L1_SEND`. Use `L1_RTN` for the last effect's OUT and the switcher's RETURN.
+
+- **For an existing connection**, click the wire or either label. In the inspector, select **Label** or **Wire** and edit **Net name**. Both ends highlight together. **Auto** follows the **Power wires** and **Junction wires** switches and shows other connections as wires.
+- **To connect by name**, press **L** or click **Label**, then click a free pin and enter a name. A dashed label is waiting for a partner. Click a compatible pin, choose the waiting name or type it exactly, and select **Connect**. Press **Esc** to exit label mode. You can also right-click a pin to label it directly.
+- Names are case-sensitive. Each name pairs two ports of the same signal type, one input and one output. Use a splitter for branches. Click a dashed label to rename or remove it. Unpaired labels are saved with the project and do not create board cables.
+
 ## Lay out a board
 
 Choose **Board** at the top right. Devices start beside the board. Thin white lines show the schematic connections that still need a physical route. To explore a finished layout, click the project name in **Schematic** and choose **Open wired board example**.

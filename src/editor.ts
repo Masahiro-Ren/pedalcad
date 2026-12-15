@@ -1,4 +1,4 @@
-import { cableAt, connect, definitionFor, place, readProject, samePin } from './model.mjs'
+import { cableAt, connect, definitionFor, labelAt, place, readProject, samePin } from './model.mjs'
 
 export type Point = [number, number]
 export type Side = 'top' | 'bottom' | 'left' | 'right'
@@ -17,11 +17,12 @@ export type Device = {
 }
 export type Item = { id: string, ref?: string, definitionId: string, revision: number, position: Point, label: string }
 export type Endpoint = {instanceId: string, portId: string}
-export type Cable = {id: string, from: Endpoint, to: Endpoint, family: Family, name?: string}
+export type NetLabel = {pin:Endpoint, name:string}
+export type Cable = {id: string, from: Endpoint, to: Endpoint, family: Family, name?: string, display?:'wire'|'label'}
 export type Placement = {id:string, center:Point, rotation:number, locked:boolean}
 export type Route = {id:string, bends:Point[] | null, slack:number, locked:boolean, stale:boolean}
 export type Board = {width:number, depth:number, placements:Placement[], routes:Route[], dimensions:[Point,Point][]}
-export type Project = {schemaVersion: number, name?: string, definitions: Device[], instances: Item[], connections: Cable[], board?:Board}
+export type Project = {schemaVersion: number, name?: string, definitions: Device[], instances: Item[], connections: Cable[], board?:Board, labels?:NetLabel[]}
 export type History = {past: Project[], current: Project, future: Project[]}
 export const initial = (current: Project): History => ({past: [], current, future: []})
 export function edit(h: History, current: Project): History {
@@ -72,6 +73,7 @@ export function endpointInfo(p: Project, end: Endpoint) {
 export function checkLink(p: Project, a: Endpoint, b: Endpoint) {
   const x = endpointInfo(p,a).port, y = endpointInfo(p,b).port
   if (cableAt(p,a) || cableAt(p,b)) return 'occupied'
+  if (labelAt(p,a) || labelAt(p,b)) return 'labelBusy'
   if (x.family !== y.family) return 'family'
   if ((x.role === 'input') === (y.role === 'input')) return 'direction'
   if (x.family === 'dc') {
@@ -94,8 +96,7 @@ export function join(p: Project, a: Endpoint, b: Endpoint): Project {
 export function other(c: Cable, pin: Endpoint) {
   return samePin(c.from, pin) ? c.to : c.from
 }
-export function netName(p: Project, c: Cable) {
-  if (c.name) return c.name
+function defaultName(p: Project, c: Cable) {
   for (const end of [c.from,c.to]) {
     const {d,item,port} = endpointInfo(p,end)
     if (d.kind === 'power supply') return reference(item) + '.' + (d.ports.indexOf(port)+1)
@@ -105,6 +106,52 @@ export function netName(p: Project, c: Cable) {
     }
   }
   return c.id
+}
+
+export function netName(p: Project, c: Cable) {
+  if (c.name) return c.name
+  const base=defaultName(p,c)
+  // An explicit label keeps its meaning even when references or auto IDs change.
+  let name=base, n=2
+  while (p.labels?.some(l=>l.name===name) || p.connections.some(o=>o.name===name)) name=base+'-'+n++
+  return name
+}
+
+export function showFlags(p:Project,c:Cable,power:boolean,junction:boolean) {
+  if (c.display) return c.display==='label'
+  if ([c.from,c.to].some(end=>endpointInfo(p,end).d.kind==='junction box')) return !junction
+  return c.family==='dc' && !power
+}
+
+export function editCable(p:Project,c:Cable,patch:Partial<Pick<Cable,'display'|'name'>>):Project {
+  const name=patch.name?.trim()
+  if (patch.name!==undefined && (!name || name.length>72)) throw Error('invalid')
+  if (name && (p.labels?.some(l=>l.name===name) ||
+    p.connections.some(o=>o.id!==c.id && netName(p,o)===name))) throw Error('labelTaken')
+  const next={...c,...patch}
+  if (name) next.name=name
+  if (c.name===next.name && c.display===next.display) return p
+  return {...p,connections:p.connections.map(o=>o.id===c.id?next:o)}
+}
+
+export function removeLabel(p:Project,pin:Endpoint):Project {
+  return {...p,labels:p.labels?.filter(l=>!samePin(l.pin,pin))}
+}
+
+export function assignLabel(p:Project,pin:Endpoint,value:string):Project {
+  const name=value.trim()
+  if (!name || name.length>72) throw Error('invalid')
+  const cable=cableAt(p,pin)
+  if (cable) return editCable(p,cable,{display:'label',name})
+  if (p.connections.some(c=>netName(p,c)===name)) throw Error('labelTaken')
+  if (labelAt(p,pin)?.name===name) return p
+  const rest=removeLabel(p,pin)
+  const match=rest.labels?.find(l=>l.name===name)
+  if (!match) return {...rest,labels:[...rest.labels??[],{pin,name}]}
+  // join checks direction, occupancy, family and DC specifications, just as
+  // drawing a wire does. Both labels become one undoable connection.
+  const linked=join(removeLabel(rest,match.pin),match.pin,pin)
+  return editCable(linked,linked.connections.at(-1)!,{name,display:'label'})
 }
 
 export const sideNormal: Record<Side, Point> = {left:[-1,0], right:[1,0], top:[0,-1], bottom:[0,1]}

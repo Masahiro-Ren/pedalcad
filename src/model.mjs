@@ -167,6 +167,7 @@ export function remove(project, id) {
   const instances = project.instances.filter(item => item.id !== id);
   return pruneBoard({
     ...project, instances,
+    ...(project.labels && {labels:project.labels.filter(l => l.pin.instanceId !== id)}),
     definitions: project.definitions.filter(d => instances.some(item => item.definitionId === d.id)),
     connections: project.connections.filter(c => c.from.instanceId !== id && c.to.instanceId !== id)
   });
@@ -189,6 +190,10 @@ export function cableAt(project, endpoint) {
   return project.connections.find(c => samePin(c.from, endpoint) || samePin(c.to, endpoint));
 }
 
+export function labelAt(project, endpoint) {
+  return project.labels?.find(l => samePin(l.pin, endpoint));
+}
+
 export function connect(project, id, first, second) {
   text(id, "Connection ID");
   requireValue(!project.connections.some(c => c.id === id), "Duplicate connection ID");
@@ -197,6 +202,7 @@ export function connect(project, id, first, second) {
   requireValue(a.family === b.family, "Choose ports from the same signal family");
   requireValue((a.role === "input") !== (b.role === "input"), "Choose an output and an input");
   requireValue(!cableAt(project, first) && !cableAt(project, second), "Port already connected");
+  requireValue(!labelAt(project, first) && !labelAt(project, second), "Port already labeled");
   const [from, to] = a.role === "input" ? [second, first] : [first, second];
   const cable = { id, family: a.family, from: { ...from }, to: { ...to } };
   return { ...project, connections: [...project.connections, cable] };
@@ -260,8 +266,25 @@ export function readProject(json) {
     text(item.label, "Label");
     checkPosition(item.position);
   }
+  // Unpaired labels reserve a single free pin. Paired labels are ordinary
+  // connections and never need a second source of connectivity.
+  if (project.labels !== undefined) {
+    requireValue(Array.isArray(project.labels), "Invalid labels");
+    const pins = new Set(), names = new Set(project.connections.map(c => c.name));
+    for (const label of project.labels) {
+      text(label?.name, "Label");
+      resolve(project, label.pin);
+      const key = JSON.stringify([label.pin.instanceId, label.pin.portId]);
+      requireValue(!pins.has(key) && !names.has(label.name) && label.name === label.name.trim() &&
+        label.name.length <= 72, "Invalid or duplicate label");
+      names.add(label.name);
+      pins.add(key);
+    }
+  }
   let checked = { ...project, connections: [] };
   for (const cable of project.connections) {
+    requireValue(cable.display === undefined || cable.display === "wire" || cable.display === "label",
+      "Invalid connection display");
     checked = connect(checked, cable.id, cable.from, cable.to);
     const validated = checked.connections.at(-1);
     requireValue(validated.family === cable.family && samePin(validated.from, cable.from),

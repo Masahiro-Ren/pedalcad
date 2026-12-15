@@ -1,4 +1,5 @@
 import { sideNormal, type Device, type Tip } from './editor.ts'
+import type { FlagLayout } from './flags.ts'
 
 export const familyColor = (f: string) => 'var(--'+f+')'
 export const dash = {audio:'',dc:'7 4',midi:'2 4',expression:'9 4 2 4'}
@@ -37,15 +38,25 @@ export function PinMark({tip,filled,active=false}: {tip:Tip, filled:boolean, act
   </g>
 }
 
-export function Flag({tip, name}: {tip:Tip, name:string}) {
+export function Flag({flag,unpaired=false,selected=false}: {flag:FlagLayout,unpaired?:boolean,selected?:boolean}) {
+  const {tip,name,length,offset}=flag
   const {x,y,side,port} = tip
   const [dx,dy] = sideNormal[side]
   const rotate = dx<0 ? 180 : dx ? 0 : dy*90
   const color = familyColor(port.family)
-  return <g transform={'translate('+x+' '+y+') rotate('+rotate+')'}>
-    <path d="M5 0 14 -10H70V10H14Z" fill="var(--panel)" stroke={color} strokeWidth="1.4"/>
-    <text x="41" y="4" textAnchor="middle" fontSize="12" fontWeight="600" fill={color}
-      transform={dx<0 || dy>0 ? 'rotate(180 41 0)':undefined}>{name.length>8 ? name.slice(0,7)+'…':name}</text>
+  const center=(length+14)/2
+  const chars=Array.from(name)
+  const caption=chars.length>18 ? chars.slice(0,10).join('')+'…'+chars.slice(-7).join('') : name
+  const units=Array.from(caption).reduce((n,c)=>n+(c.charCodeAt(0)>255?12:8),0)
+  return <g className="netFlag" transform={'translate('+x+' '+y+') rotate('+rotate+')'}>
+    {offset!==0 && <path d={'M0 0V'+offset+'h5'} fill="none" stroke={color} strokeWidth="1.5"/>}
+    <g transform={'translate(0 '+offset+')'}>
+      <path d={'M5 0 14 -10H'+length+'V10H14Z'} fill={selected?color:'var(--panel)'} stroke={color}
+        strokeDasharray={unpaired?'4 3':undefined} strokeWidth={selected?2:1.4}/>
+      <text x={center} y="4" textAnchor="middle" fontSize="12" fontWeight="600" fill={selected?'var(--bg)':color}
+        textLength={units>length-18?length-18:undefined} lengthAdjust="spacingAndGlyphs"
+        transform={dx<0 || dy>0 ? 'rotate(180 '+center+' 0)':undefined}>{caption}</text>
+    </g>
     <title>{name}</title>
   </g>
 }

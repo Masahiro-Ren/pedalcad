@@ -109,6 +109,24 @@ aside{overflow-y:auto;min-width:0;padding:16px;scrollbar-width:thin}
 .pin:hover circle:first-of-type{stroke-width:4}
 .connection{cursor:pointer}
 .connection:hover,.traced{filter:drop-shadow(0 0 4px var(--audio))}
+.unpaired{cursor:pointer}
+.unpaired:hover .netFlag path{stroke-width:2.5}
+#labelTool,.displayMode,.labelChoices button{display:flex;align-items:center;gap:6px}
+#labelTool{padding:4px 8px;border-color:var(--line);font-size:12px}
+#labelTool kbd{font-size:11px}
+.displayMode{padding:3px;gap:2px;background:var(--bg);border-radius:8px;margin-bottom:6px}
+.displayMode button{flex:1;padding:6px 2px;font-size:12px}
+#labelTool[aria-pressed=true],.displayMode [aria-pressed=true],.labelChoices [aria-pressed=true]{
+  color:var(--audio);background:var(--pick);border-color:var(--audio)
+}
+.labelDialog{width:min(420px,92vw)}
+.labelDialog section{display:grid;gap:12px;padding:18px 20px;overflow-y:auto;overflow-wrap:anywhere}
+.labelDialog footer{padding:12px 20px;font-size:13px}
+.labelDialog input{font-size:15px}
+.labelDialog .pairTarget{color:var(--audio);font-size:13px}
+.labelChoices{max-height:200px;overflow-y:auto;scrollbar-width:thin}
+.labelChoices button{width:100%;text-align:left;font-size:13px;overflow-wrap:anywhere}
+.labelChoices .indicator{flex:none}
 .empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--soft);pointer-events:none}
 .zoom{position:absolute;bottom:14px;right:16px;border:1px solid var(--line);border-radius:7px;gap:0;font-size:12px;
   box-shadow:0 3px 12px #1018200d}

@@ -5,10 +5,11 @@ import { BoardEditor } from './BoardEditor.tsx'
 import { cableList, layout } from './board.ts'
 import { Icon } from './BoardArt.tsx'
 import { ComponentEditor } from './ComponentEditor.tsx'
+import { LabelEditor } from './LabelEditor.tsx'
 import { Pedal, familyColor } from './graphics.tsx'
 import { library, sundaySet, wiredExample } from './demo.mjs'
-import { cableAt, disconnect, emptyProject, remove, samePin, searchLibrary, validateDevice } from './model.mjs'
-import { checkLink, deviceOf, endpointInfo, insert, join, netName, other, parseProject, reference,
+import { cableAt, disconnect, emptyProject, labelAt, remove, samePin, searchLibrary, validateDevice } from './model.mjs'
+import { checkLink, deviceOf, editCable, endpointInfo, insert, join, netName, other, parseProject, reference,
   type Cable, type Device, type Endpoint, type Point, type Project } from './editor.ts'
 import { useProject } from './store.ts'
 import { translator, type Key } from './i18n.ts'
@@ -57,6 +58,8 @@ function App() {
   const [modal,editor] = useState<{source?:Device}>()
   const [selection,choose] = useState<Selection>({item:'P02'})
   const [pending,wire] = useState<Endpoint>()
+  const [labeling,setLabeling]=useState(false)
+  const [labelPin,setLabelPin]=useState<Endpoint>()
   const [notice,report] = useState<Key>()
   const [session,reframe] = useState(0)
   const [board,setBoard] = useState(false)
@@ -72,7 +75,26 @@ function App() {
   const cable = p.connections.find(c=>c.id===selection.cable)
 
   function select(s:Selection={}) {choose(s);wire(undefined);report(undefined)}
+  function toggleLabels() {
+    wire(undefined);report(undefined);setLabeling(!labeling)
+  }
+  function editLabel(end:Endpoint) {
+    wire(undefined);report(undefined);setLabelPin(end)
+  }
+  function saveLabel(next:Project) {
+    if (!labelPin) return
+    const linked=cableAt(next,labelPin)
+    commit(next)
+    select(linked?{cable:linked.id}:{item:labelPin.instanceId})
+    setLabelPin(undefined)
+  }
+  function changeCable(patch:Partial<Pick<Cable,'display'|'name'>>) {
+    if (!cable) return
+    try {commit(editCable(p,cable,patch));report(undefined)}
+    catch (err) {report((err as Error).message as Key)}
+  }
   function replace(next:Project, source:'new'|'open'|'recovery'='new') {
+    setLabeling(false);setLabelPin(undefined)
     host.projectChanged(source==='open')
     setBoard(!!next.board);resetBoard(n=>n+1)
     reset(next,source==='recovery');select();reframe(n=>n+1)
@@ -160,6 +182,7 @@ function App() {
     } catch {report('invalid')}
   }
   function pin(end:Endpoint) {
+    if (labeling || (!pending && labelAt(p,end))) {editLabel(end);return}
     if (!pending) {
       const c=cableAt(p,end)
       if (c) select({cable:c.id})
@@ -180,7 +203,7 @@ function App() {
   function back(direction:'undo'|'redo') {select();step(direction)}
   useEffect(()=>{
     function keys(e:KeyboardEvent) {
-      if (modal||settings||busy||e.defaultPrevented||e.isComposing) return
+      if (modal||labelPin||settings||busy||e.defaultPrevented||e.isComposing) return
       const k=e.key.toLowerCase()
       if ((e.ctrlKey||e.metaKey) && k==='s') {
         e.preventDefault()
@@ -197,7 +220,8 @@ function App() {
         else if (k==='n') void fileAction(()=>load('new'))
         else return
       } else if (board) return
-      else if (k==='escape') select()
+      else if (k==='escape') {select();setLabeling(false)}
+      else if (k==='l'&&!e.altKey&&!e.repeat) toggleLabels()
       else if (k==='delete'||k==='backspace') del()
       else return
       e.preventDefault()
@@ -239,7 +263,7 @@ function App() {
         <button title={t('redo')} aria-label={t('redo')} className="history" disabled={!history.future.length} onClick={()=>back('redo')}>↷</button>
         <div className="views">
           {(['schematic','board'] as const).map(view=><button key={view} id={view}
-            aria-pressed={board===(view==='board')} onClick={()=>{select(selection);setBoard(view==='board')}}>
+            aria-pressed={board===(view==='board')} onClick={()=>{select(selection);setLabeling(false);setBoard(view==='board')}}>
             <Icon name={view}/>{t(view)}
           </button>)}
         </div>
@@ -277,7 +301,7 @@ function App() {
           })}
         </div>
       </aside>
-      <Canvas key={session} {...{p,commit,t,selection,select,pending,pin,add}}/>
+      <Canvas key={session} {...{p,commit,t,selection,select,pending,pin,add,labeling,toggleLabels,editLabel}}/>
       <aside className="inspector">
         <div className="row"><h2>{t('inspector')}</h2><span className="grow"/>
           {(item||cable) && <button onClick={()=>select()}>×</button>}</div>
@@ -293,9 +317,10 @@ function App() {
           {device.ports.map(port=>{
             const end={instanceId:item.id,portId:port.id}
             const c:Cable|undefined=cableAt(p,end)
-            return <button className="port" key={port.id} onClick={()=>pin(end)}>
+            return <button className="port" key={port.id} onClick={()=>pin(end)}
+              onContextMenu={e=>{e.preventDefault();editLabel(end)}}>
               <span className="indicator" style={{color:familyColor(port.family),background:c?familyColor(port.family):'none'}}/>
-              <span>{port.label}<small>{c?describe(other(c,end)):t('unused')}</small></span>
+              <span>{port.label}<small>{c?describe(other(c,end)):labelAt(p,end)?.name??t('unused')}</small></span>
               <span className="grow"/><small>{port.connector}</small>
             </button>
           })}
@@ -306,7 +331,16 @@ function App() {
           </div>
         </section> : cable ? <section key={cable.id}>
           <h1 style={{color:familyColor(cable.family)}}>{t(cable.family)}</h1>
-          <Field name={t('net')} value={netName(p,cable)} save={name=>commit({...p,connections:p.connections.map(c=>c===cable?{...c,name}:c)})}/>
+          <Field name={t('net')} value={netName(p,cable)} save={name=>changeCable({name})}/>
+          <h2>{t('displayAs')}</h2>
+          <div className="displayMode" role="group" aria-label={t('displayAs')}>
+            {(['auto','wire','label'] as const).map(mode=>
+              <button key={mode} data-display={mode} aria-pressed={(cable.display??'auto')===mode}
+                onClick={()=>changeCable({display:mode==='auto'?undefined:mode})}>
+                {t(mode==='auto'?'autoDisplay':mode==='wire'?'wireDisplay':'netLabel')}
+              </button>)}
+          </div>
+          <small>{t('autoHint')}</small>
           <div className="stack">
             {[cable.from,cable.to].map((end,i)=><button key={i} onClick={()=>select({item:end.instanceId})}>
               {describe(end)} · {endpointInfo(p,end).item.label}
@@ -328,9 +362,11 @@ function App() {
     </main>
     <BoardEditor key={boardSession} active={board} disabled={busy||!!modal||settings}
       {...{p,commit,t,selection,select,notice}}/>
-    {!board && <footer><span role="status" className={notice?'warning':''}>{notice?t(notice):pending?t('wiring'):t('hint')}</span>
+    {!board && <footer><span role="status" className={notice?'warning':''}>{notice?t(notice):labeling?t('labelHint'):pending?t('wiring'):t('hint')}</span>
+      {!!p.labels?.length && <span className="warning">{p.labels.length} {t('unpaired')}</span>}
       <span className="grow"/><strong>{p.instances.length} {t('devices')}</strong> · {p.connections.length} {t('cables')}</footer>}
     {modal && <ComponentEditor source={modal.source} t={t} save={addLibrary} cancel={()=>editor(undefined)}/>}
+    {labelPin && <LabelEditor p={p} pin={labelPin} t={t} save={saveLabel} close={()=>setLabelPin(undefined)}/>}
     {settings && <Settings {...{t,theme,setTheme,lang,language}} close={()=>setSettings(false)}/>}
   </div>
 }
