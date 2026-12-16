@@ -2,13 +2,29 @@
 
 PedalCAD is a free, open-source desktop editor for planning guitar pedalboards. Draw your signal chain, arrange the pedals at physical scale and estimate how much cable you need. Both views share a single `.pedalcad` project and work offline after setup.
 
-[Run from source](#run-from-source) · [Windows security notice](#windows-security-notice) · [Route your first cable](#route-your-first-cable) · [Loop labels](#draw-a-loop-with-labels) · [Keyboard shortcuts](#keyboard-shortcuts)
+[Loop label](#loop-label-new-in-v021-and-later) · [Run from source](#run-from-source) · [Windows security notice](#windows-security-notice) · [Route your first cable](#route-your-first-cable) · [Keyboard shortcuts](#keyboard-shortcuts)
 
 ## One project, two views
+
+### Schematic view
 
 **Schematic** shows what connects to what. The Sunday Set example connects three effects, a DC power supply, a MIDI controller, an expression pedal and a junction box. Matching labels such as **PS1.2** identify the two ends of a cable. Turn on **Power wires** or **Junction wires** to see the full paths.
 
 ![Sunday Set schematic in Paper light. Drift is selected, with its audio, DC, MIDI and expression connections listed in the inspector.](assets/sunday-set.png)
+
+#### Loop label (new in v0.2.1 and later)
+
+Draw each effects loop on its own row. Matching labels at the two pins replace long wires on the schematic while keeping the cable on the board. Labels work with audio, DC power, MIDI and expression connections.
+
+Choose **Project → Open** and select [examples/two-loops.pedalcad](examples/two-loops.pedalcad). Click **L1_SEND** to highlight both ends. The first loop goes from SEND 1 through Lift and Ember, then back to RTN 1 via **L1_RTN**. The second loop connects Tide and Bloom. Switch to **Board** to see all six cables.
+
+![Two Loops schematic with matching L1_SEND labels highlighted on the switcher and Lift. Each row shows a separate effects loop.](assets/two-loops.png)
+
+- **For an existing connection**, click the wire or either label. In the inspector, select **Label** or **Wire** and edit **Net name**. Both ends highlight together. **Auto** follows the **Power wires** and **Junction wires** switches and shows other connections as wires.
+- **To connect by name**, press **L** or click **Label**, then click a free pin and enter a name. A dashed label is waiting for a partner. Click a compatible pin, choose the waiting name or type it exactly, and select **Connect**. Press **Esc** to exit label mode. You can also right-click a pin to label it directly.
+- Names are case-sensitive. Each name pairs two ports of the same signal type, one input and one output. Use a splitter for branches. Click a dashed label to rename or remove it. Unpaired labels are saved with the project and do not create board cables.
+
+### Board editor
 
 **Board** shows where the same devices fit and how the cables run between their jacks. Moving a schematic symbol for readability leaves the physical layout and cable lengths unchanged.
 
@@ -53,18 +69,6 @@ After `npm ci`, run `npm run preview:offline` and open `out/PedalCAD-preview.htm
 - Choose **Project → New**. Click a device in the side library to add it or drag it onto the canvas. Click an output pin and a compatible input pin to connect them. Select a connection to rename or disconnect it.
 - Use **Library → New component** or **Make a copy** to define your own hardware. Enter enclosure dimensions, jack coordinates measured from the upper-left corner, exit directions and any fixed lead lengths. Drag the schematic pins in the preview to adjust their positions independently.
 - Select a device and use **Export JSON** to share its definition. Choose **Library → Import** to add a component file to your personal library.
-
-### Draw a loop with labels
-
-**New in 0.2.1** — Use labels for audio, DC power, MIDI and expression connections. Long cables can now appear as matching tags at the two pins, leaving room to draw each effects loop separately.
-
-Choose **Project → Open** and select [examples/two-loops.pedalcad](examples/two-loops.pedalcad). Click **L1_SEND** to highlight both ends. The first loop goes from SEND 1 through Lift and Ember, then back to RTN 1 via **L1_RTN**. The second loop connects Tide and Bloom. Switch to **Board** to see all six cables.
-
-![Two Loops schematic with matching L1_SEND labels highlighted on the switcher and Lift. Each row shows a separate effects loop.](assets/two-loops.png)
-
-- **For an existing connection**, click the wire or either label. In the inspector, select **Label** or **Wire** and edit **Net name**. Both ends highlight together. **Auto** follows the **Power wires** and **Junction wires** switches and shows other connections as wires.
-- **To connect by name**, press **L** or click **Label**, then click a free pin and enter a name. A dashed label is waiting for a partner. Click a compatible pin, choose the waiting name or type it exactly, and select **Connect**. Press **Esc** to exit label mode. You can also right-click a pin to label it directly.
-- Names are case-sensitive. Each name pairs two ports of the same signal type, one input and one output. Use a splitter for branches. Click a dashed label to rename or remove it. Unpaired labels are saved with the project and do not create board cables.
 
 ### Save and export
 
