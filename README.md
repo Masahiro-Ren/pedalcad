@@ -1,10 +1,14 @@
 # PedalCAD
 
 [![CI](https://github.com/Masahiro-Ren/pedalcad/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Masahiro-Ren/pedalcad/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/Masahiro-Ren/pedalcad)](https://github.com/Masahiro-Ren/pedalcad/releases/latest)
+[![Total release asset downloads](https://img.shields.io/github/downloads/Masahiro-Ren/pedalcad/total)](https://github.com/Masahiro-Ren/pedalcad/releases)
 
 PedalCAD is a free, open-source desktop editor for planning guitar pedalboards. Draw your signal chain, arrange the pedals at physical scale and estimate how much cable you need. Both views share a single `.pedalcad` project and work offline after setup.
 
-[Loop label](#loop-label-new-in-v021-and-later) · [Portable test builds](#portable-test-builds) · [Run from source](#run-from-source) · [Windows security notice](#windows-security-notice) · [Route your first cable](#route-your-first-cable) · [Keyboard shortcuts](#keyboard-shortcuts)
+**[Download the latest release](https://github.com/Masahiro-Ren/pedalcad/releases/latest)** · Windows x64 (`.zip`) · Linux x64 (`.tar.gz`)
+
+[Loop label](#loop-label-new-in-v021-and-later) · [Portable builds](#portable-builds) · [Run from source](#run-from-source) · [Windows security notice](#windows-security-notice) · [Route your first cable](#route-your-first-cable) · [Keyboard shortcuts](#keyboard-shortcuts)
 
 ## One project, two views
 
@@ -57,7 +61,7 @@ The optimizer searches for local improvements on a flat board. It checks jack ex
 
 Area comparisons require a confirmed, fully routed serial loop with a simple projection. The calculation joins jacks within each device with straight lines and omits loops through patch bays. A smaller projected area does not predict how much noise you will hear. Check the fit, actual plugs and bend radius before cutting cable.
 
-## Portable test builds
+## Portable builds
 
 These x64 builds include Electron and run offline without installing Node.js. Extract the **entire archive** to a writable folder. Keep the executable together with its supporting files.
 
