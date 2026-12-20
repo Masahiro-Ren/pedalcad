@@ -31,6 +31,8 @@ await build({
   targets: platform.createTarget(DIR_TARGET, Arch.x64),
   publish: 'never',
   config: {
+    // Disable the inferred GitHub update feed (app-update.yml) even when publishing is off.
+    publish: null,
     appId: 'io.github.masahiro-ren.pedalcad',
     productName: 'PedalCAD',
     directories: { output: stage },
