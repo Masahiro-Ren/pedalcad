@@ -33,7 +33,10 @@
     "test": "node --test tests/*.test.mjs",
     "test:ui": "vitest run",
     "test:desktop": "electron tests/desktop.cjs",
+    "test:portable": "node tests/portable.mjs",
     "build": "tsc --noEmit && vite build",
+    "package:win": "npm run build && node scripts/portable.mjs win",
+    "package:linux": "npm run build && node scripts/portable.mjs linux",
     "preview:offline": "npm run build && node tests/offline.mjs",
     "start": "npm run build && electron ."
   },
@@ -43,6 +46,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.3",
     "vitest": "^5.1.2"

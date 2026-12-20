@@ -1,0 +1,56 @@
+name: Portable packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package ${{ matrix.target }} x64
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            extension: zip
+          - os: ubuntu-24.04
+            target: linux
+            extension: tar.gz
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:ui
+      - name: Prepare the native Electron runtime
+        run: node node_modules/electron/install.js
+      - run: npm run package:${{ matrix.target }}
+      - name: Verify archive and launch the extracted PedalCAD.exe
+        if: runner.os == 'Windows'
+        run: npm run test:portable -- --launch
+      - name: Verify Linux archive
+        if: runner.os == 'Linux'
+        run: npm run test:portable
+      - name: Upload archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: release/*.${{ matrix.extension }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload SHA-256 checksum
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: release/*.${{ matrix.extension }}.sha256
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
