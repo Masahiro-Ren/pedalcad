@@ -35,10 +35,12 @@ export function ComponentEditor({source,t,cancel,save}:Props) {
     symbolPins:pins.map(p=>p.portId===id?{...p,...data}:p)
   })
   const links = d.internalLinks??[]
+  const loops = d.loopPairs??[]
   function updatePort(id:string,data?:Partial<Port>) {
     const keepLink = data && !data.family && !data.role
     patch({ports:data?d.ports.map(p=>p.id===id?{...p,...data}:p):d.ports.filter(p=>p.id!==id),
       symbolPins:data?pins:pins.filter(p=>p.portId!==id),
+      loopPairs:keepLink?d.loopPairs:d.loopPairs?.filter(pair=>!pair.includes(id)),
       internalLinks:keepLink?links:links.filter(pair=>!pair.includes(id))})
   }
   function addPort() {
@@ -127,10 +129,17 @@ export function ComponentEditor({source,t,cancel,save}:Props) {
               {family==='dc' && (['voltage','currentMa'] as const).map(k=>
                 <label key={k}>{k==='voltage'?'V':'mA'}<input type="number" min=".1" step=".1" value={port.specs?.[k]??''}
                   onChange={e=>update({specs:{...port.specs,[k]:Number(e.target.value)||undefined}})}/></label>)}
-              {role==='input' && <label>{t('pass')}<select value={links.find(pair=>pair[0]===id)?.[1]??''}
+              {family==='audio' && role==='output' && !links.some(l=>l.includes(id)) &&
+                <label>{t('loopReturn')}<select value={loops.find(pair=>pair[0]===id)?.[1]??''}
+                  onChange={e=>patch({loopPairs:[...loops.filter(pair=>pair[0]!==id),...(e.target.value?[[id,e.target.value]]:[])]})}>
+                  <option value="">—</option>
+                  {d.ports.filter(p=>p.family==='audio' && p.role==='input' && !links.some(l=>l.includes(p.id)) &&
+                    !loops.some(l=>l[1]===p.id && l[0]!==id)).map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
+                </select></label>}
+              {role==='input' && !loops.some(l=>l.includes(id)) && <label>{t('pass')}<select value={links.find(pair=>pair[0]===id)?.[1]??''}
                 onChange={e=>patch({internalLinks:[...links.filter(pair=>pair[0]!==id),...(e.target.value?[[id,e.target.value]]:[])]})}>
                 <option value="">—</option>
-                {d.ports.filter(p=>p.family===family&&p.role!=='input'&&!links.some(l=>l[1]===p.id&&l[0]!==id))
+                {d.ports.filter(p=>p.family===family&&p.role!=='input'&&!links.some(l=>l[1]===p.id&&l[0]!==id)&&!loops.some(l=>l.includes(p.id)))
                   .map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
               </select></label>}
             </div>

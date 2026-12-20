@@ -24,6 +24,15 @@ Choose **Project → Open** and select [examples/two-loops.pedalcad](examples/tw
 - **To connect by name**, press **L** or click **Label**, then click a free pin and enter a name. A dashed label is waiting for a partner. Click a compatible pin, choose the waiting name or type it exactly, and select **Connect**. Press **Esc** to exit label mode. You can also right-click a pin to label it directly.
 - Names are case-sensitive. Each name pairs two ports of the same signal type, one input and one output. Use a splitter for branches. Click a dashed label to rename or remove it. Unpaired labels are saved with the project and do not create board cables.
 
+#### Groups and loop detection (new in v0.3.0)
+
+Open [Two Loops](examples/two-loops.pedalcad) and choose **Groups → Detect loops**. Check each Send and Return and the pedals in between. Choose **Apply** to group the two chains, or edit a suggestion first. PedalCAD follows a single serial audio path through effects and declared junction box links. The switcher and junction box remain available to both loops. Incomplete paths, ambiguous devices and conflicts with existing groups stay out of the suggestions.
+
+- **Make a group** by Shift-clicking devices, pressing **Ctrl+G** and entering a name. You can also choose members directly in **Groups**.
+- **Drag the group name** to move its schematic symbols together. Select the name and switch to **Board** to highlight the members. Their physical positions stay fixed.
+- **Edit a group** by selecting its name and opening **Groups**. Change the name or membership, or choose **Ungroup** to keep the devices and cables in place.
+- **Define a switcher** by choosing **Loop return for this send** on each audio send output in the component editor. This pairing is separate from an internal pass-through. For older definitions with matching SEND and RTN labels, check the suggested pair manually before applying.
+
 ### Board editor
 
 **Board** shows where the same devices fit and how the cables run between their jacks. Moving a schematic symbol for readability leaves the physical layout and cable lengths unchanged.
@@ -92,6 +101,7 @@ Lengths are 2D estimates from jack to jack. They omit vertical travel, plug inte
 | Save as | Ctrl+Shift+S |
 | Undo or redo | Ctrl+Z, Ctrl+Shift+Z |
 | Toggle label mode in Schematic | L |
+| Select multiple schematic devices and open Groups | Shift+click, then Ctrl+G |
 | Move, route or measure on the board | V, W, M |
 | Rotate a device 90° or toggle the selected device or route lock | R, L |
 | Nudge a device by 0.1 mm | Shift + arrow key |

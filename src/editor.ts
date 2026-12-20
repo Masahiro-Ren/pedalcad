@@ -13,7 +13,7 @@ export type Device = {
   schemaVersion: number, id: string, brand: string, model: string, kind: string,
   revision: number, color?: string, tags?: string[], ports: Port[],
   footprintMm?: { width: number, depth: number, height?: number },
-  symbolPins?: SymbolPin[], internalLinks?: string[][]
+  symbolPins?: SymbolPin[], internalLinks?: string[][], loopPairs?: string[][]
 }
 export type Item = { id: string, ref?: string, definitionId: string, revision: number, position: Point, label: string }
 export type Endpoint = {instanceId: string, portId: string}
@@ -22,7 +22,9 @@ export type Cable = {id: string, from: Endpoint, to: Endpoint, family: Family, n
 export type Placement = {id:string, center:Point, rotation:number, locked:boolean}
 export type Route = {id:string, bends:Point[] | null, slack:number, locked:boolean, stale:boolean}
 export type Board = {width:number, depth:number, placements:Placement[], routes:Route[], dimensions:[Point,Point][]}
-export type Project = {schemaVersion: number, name?: string, definitions: Device[], instances: Item[], connections: Cable[], board?:Board, labels?:NetLabel[]}
+export type LoopPair = {controller:string, send:string, ret:string}
+export type Group = {id:string, name:string, members:string[], loop?:LoopPair}
+export type Project = {schemaVersion: number, name?: string, definitions: Device[], instances: Item[], connections: Cable[], board?:Board, labels?:NetLabel[], groups?:Group[]}
 export type History = {past: Project[], current: Project, future: Project[]}
 export const initial = (current: Project): History => ({past: [], current, future: []})
 export function edit(h: History, current: Project): History {

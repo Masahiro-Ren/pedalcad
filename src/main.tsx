@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useEffect, useState } from 'react'
-import { Canvas, type Selection } from './Canvas.tsx'
+import { Canvas, selectedMembers, type Selection } from './Canvas.tsx'
+import { Groups } from './Groups.tsx'
 import { BoardEditor } from './BoardEditor.tsx'
 import { cableList, layout } from './board.ts'
 import { Icon } from './BoardArt.tsx'
@@ -65,6 +66,7 @@ function App() {
   const [board,setBoard] = useState(false)
   const [boardSession,resetBoard] = useState(0)
   const [busy,wait] = useState(false)
+  const [grouping,setGrouping]=useState(false)
   const {history,saved,commit,markSaved,reset,step} = useProject()
   const p = history.current
   const dirty = p!==saved
@@ -73,6 +75,13 @@ function App() {
   const item = p.instances.find(i=>i.id===selection.item)
   const device = item && deviceOf(p,item)
   const cable = p.connections.find(c=>c.id===selection.cable)
+  const group=p.groups?.find(g=>g.id===selection.group)
+  const owner=item && p.groups?.find(g=>g.members.includes(item.id))
+  const members=selectedMembers(p,selection)
+  function openGroups() {
+    if (!p.instances.length) return
+    wire(undefined);setLabeling(false);setGrouping(true)
+  }
 
   function select(s:Selection={}) {choose(s);wire(undefined);report(undefined)}
   function toggleLabels() {
@@ -203,7 +212,7 @@ function App() {
   function back(direction:'undo'|'redo') {select();step(direction)}
   useEffect(()=>{
     function keys(e:KeyboardEvent) {
-      if (modal||labelPin||settings||busy||e.defaultPrevented||e.isComposing) return
+      if (modal||labelPin||settings||grouping||busy||e.defaultPrevented||e.isComposing) return
       const k=e.key.toLowerCase()
       if ((e.ctrlKey||e.metaKey) && k==='s') {
         e.preventDefault()
@@ -216,6 +225,7 @@ function App() {
       if (e.ctrlKey||e.metaKey) {
         if (k==='z') back(e.shiftKey?'redo':'undo')
         else if (k==='y') back('redo')
+        else if (k==='g'&&!board) openGroups()
         else if (k==='o') void fileAction(()=>load('open'))
         else if (k==='n') void fileAction(()=>load('new'))
         else return
@@ -301,13 +311,25 @@ function App() {
           })}
         </div>
       </aside>
-      <Canvas key={session} {...{p,commit,t,selection,select,pending,pin,add,labeling,toggleLabels,editLabel}}/>
+      <Canvas key={session} {...{p,commit,t,selection,select,pending,pin,add,labeling,toggleLabels,editLabel,openGroups}}/>
       <aside className="inspector">
         <div className="row"><h2>{t('inspector')}</h2><span className="grow"/>
-          {(item||cable) && <button onClick={()=>select()}>×</button>}</div>
-        {item && device ? <section key={item.id}>
+          {(members.length>0||cable) && <button onClick={()=>select()}>×</button>}</div>
+        {group || selection.members ? <section>
+          <h1>{group?.name??t('newGroup')}</h1>
+          <div className="stack">
+            <button className="primary" onClick={openGroups}>{t(group?'editGroup':'newGroup')}</button>
+            <small>{t('groupHint')}</small>
+            <h2>{t('members')} · {members.length}</h2>
+            {members.map(id=>{
+              const i=p.instances.find(v=>v.id===id)!
+              return <button key={id} onClick={()=>select({item:id})}>{reference(i)} · {i.label}</button>
+            })}
+          </div>
+        </section> : item && device ? <section key={item.id}>
           <div className="hero"><Pedal device={device}/></div>
           <h1>{device.model}</h1><small>{device.brand} · {t(device.kind as Key)}</small>
+          {owner && <button className="memberOf" onClick={()=>select({group:owner.id})}>{owner.name} ↗</button>}
           <div className="identity">
             <Field name={t('ref')} value={reference(item)} save={ref=>rename({ref})}/>
             <Field name={t('name')} value={item.label} save={label=>rename({label})}/>
@@ -356,6 +378,8 @@ function App() {
             <button onClick={()=>void fileAction(()=>load('demo'))}>{t('demo')}</button>
             <button id="wiredDemo" onClick={()=>void fileAction(()=>load('wired'))}>{t('wiredDemo')}</button>
             <small>{t('select')}</small>
+            {!!p.groups?.length && <h2>{t('groups')}</h2>}
+            {p.groups?.map(g=><button key={g.id} onClick={()=>select({group:g.id})}>{g.name}</button>)}
           </div>
         </section>}
       </aside>
@@ -365,6 +389,8 @@ function App() {
     {!board && <footer><span role="status" className={notice?'warning':''}>{notice?t(notice):labeling?t('labelHint'):pending?t('wiring'):t('hint')}</span>
       {!!p.labels?.length && <span className="warning">{p.labels.length} {t('unpaired')}</span>}
       <span className="grow"/><strong>{p.instances.length} {t('devices')}</strong> · {p.connections.length} {t('cables')}</footer>}
+    {grouping && <Groups {...{p,selection,t}} close={()=>setGrouping(false)}
+      save={(next,group)=>{commit(next);select({group});setGrouping(false)}}/>}
     {modal && <ComponentEditor source={modal.source} t={t} save={addLibrary} cancel={()=>editor(undefined)}/>}
     {labelPin && <LabelEditor p={p} pin={labelPin} t={t} save={saveLabel} close={()=>setLabelPin(undefined)}/>}
     {settings && <Settings {...{t,theme,setTheme,lang,language}} close={()=>setSettings(false)}/>}

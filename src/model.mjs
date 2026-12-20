@@ -94,6 +94,20 @@ export function validateDevice(device) {
       paired.add(id);
     }
   }
+  // A switcher's Send/Return identifies a loop, never an internal connection.
+  if (device.loopPairs !== undefined) {
+    requireValue(Array.isArray(device.loopPairs), "Invalid loop pairs");
+    for (const pair of device.loopPairs) {
+      requireValue(Array.isArray(pair) && pair.length === 2, "Invalid loop pair");
+      const [send, ret] = pair.map(id => ports.get(id));
+      requireValue(send?.family === "audio" && send.role === "output" &&
+        ret?.family === "audio" && ret.role === "input", "Invalid loop ports");
+      for (const id of pair) {
+        requireValue(!paired.has(id), "Port already paired");
+        paired.add(id);
+      }
+    }
+  }
   return device;
 }
 
@@ -167,7 +181,11 @@ export function remove(project, id) {
   const instances = project.instances.filter(item => item.id !== id);
   return pruneBoard({
     ...project, instances,
-    ...(project.labels && {labels:project.labels.filter(l => l.pin.instanceId !== id)}),
+      ...(project.groups && {groups:project.groups.map(g => ({
+        ...g, members:g.members.filter(m => m !== id),
+        loop:g.loop?.controller === id || g.members.includes(id) ? undefined : g.loop
+      })).filter(g => g.members.length)}),
+      ...(project.labels && {labels:project.labels.filter(l => l.pin.instanceId !== id)}),
     definitions: project.definitions.filter(d => instances.some(item => item.definitionId === d.id)),
     connections: project.connections.filter(c => c.from.instanceId !== id && c.to.instanceId !== id)
   });
@@ -265,6 +283,22 @@ export function readProject(json) {
     definitionFor(project, item);
     text(item.label, "Label");
     checkPosition(item.position);
+  }
+  if (project.groups !== undefined) {
+    uniqueIds(project.groups, "group");
+    const available = new Set(project.instances.map(item => item.id));
+    for (const g of project.groups) {
+      text(g.name, "Group name");
+      requireValue(Array.isArray(g.members) && g.members.length, "Empty group");
+      for (const id of g.members) requireValue(available.delete(id), "Unknown or repeated group member");
+      if (g.loop !== undefined) {
+        const {controller:instanceId, send, ret} = g.loop;
+        const a = resolve(project, {instanceId, portId:send}).port;
+        const b = resolve(project, {instanceId, portId:ret}).port;
+        requireValue(a.family === "audio" && a.role === "output" && b.family === "audio" &&
+          b.role === "input" && !g.members.includes(instanceId), "Invalid group loop");
+      }
+    }
   }
   // Unpaired labels reserve a single free pin. Paired labels are ordinary
   // connections and never need a second source of connectivity.

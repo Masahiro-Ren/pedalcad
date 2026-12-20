@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import type { Selection } from './Canvas.tsx'
+import { selectedMembers, type Selection } from './Canvas.tsx'
 import type { Board, Placement, Point, Project, Route } from './editor.ts'
 import { distance, layout, mm, putPart, putRoute, resizeBoard, snapPoint, type Layout, type Run } from './board.ts'
 import { Dimension, Enclosure, Icon, Surface } from './BoardArt.tsx'
@@ -184,7 +184,9 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
       setDrag({...drag,preview:putRoute(p,run,{bends})})
     } else setCamera({...drag.cam,x:drag.cam.x+dx,y:drag.cam.y+dy})
   }
-  const highlight=(id?:string)=>!!id && (id===run?.id || !!part?.jacks.some(j=>j.cable===id))
+  const members=selectedMembers(p,selection)
+  const related=new Set(parts.filter(i=>members.includes(i.id)).flatMap(i=>i.jacks.map(j=>j.cable)))
+  const highlight=(id?:string)=>!!id && (id===run?.id || related.has(id))
   const hint=notice??message
   return <>
     <main className="boardEditor">
@@ -212,7 +214,7 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
               {parts.map((i,index)=><g key={i.id} data-hit="part" data-part={index} data-id={i.id}
                 transform={`translate(${i.place.center}) rotate(${i.place.rotation})`}>
                 <Enclosure part={i}/>
-                {(part===i || !!i.warnings.size) && <rect x={-i.w/2-3} y={-i.h/2-3} width={i.w+6} height={i.h+6}
+                {(members.includes(i.id) || !!i.warnings.size) && <rect className={members.includes(i.id)?'pickedPart':''} x={-i.w/2-3} y={-i.h/2-3} width={i.w+6} height={i.h+6}
                   rx="6" fill="none" stroke={i.warnings.size?'#ff975b':'#8fffea'} strokeWidth="2" vectorEffect="non-scaling-stroke"/>}
                 {i.place.locked && <path d={`M${-i.w/2+4} ${-i.h/2+8}h9v7h-9z m2 0v-3a2.5 2.5 0 0 1 5 0v3`} stroke="white" fill="#192333"/>}
               </g>)}
@@ -223,7 +225,7 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
                 const selected=highlight(r.id),guide=!r.route.bends
                 if (guide && !guides && !selected) return null
                 const color=guide?(selected?'#ffffff':'#dde5f3'):r.status==='reviewRun'?'#ff9760':colors[r.c.family]
-                const opacity=run && run!==r ? .38 : draft && r===run ? .28 : guide && !selected ? .72 : 1
+                const opacity=(run || selection.group) && !selected ? .38 : draft && r===run ? .28 : guide && !selected ? .72 : 1
                 return <g key={r.id} className={guide?'airwire':'physicalRun'} opacity={opacity}>
                   {!guide && <polyline points={points(r.path)} stroke="#030612" fill="none" strokeWidth="4.5" strokeLinejoin="round"/>}
                   <polyline points={points(r.path)} stroke={color} fill="none" strokeLinejoin="round"
