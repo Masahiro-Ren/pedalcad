@@ -1,0 +1,1005 @@
+{
+  "schemaVersion": 1,
+  "definitions": [
+    {
+      "schemaVersion": 1,
+      "id": "demo.routing.p01",
+      "brand": "Demo Works",
+      "kind": "effect",
+      "model": "Boost",
+      "revision": 1,
+      "footprintMm": {
+        "width": 56,
+        "depth": 106
+      },
+      "ports": [
+        {
+          "id": "A01",
+          "label": "IN",
+          "role": "input",
+          "family": "audio",
+          "exit": "right",
+          "jackMm": [
+            56,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "A02",
+          "label": "OUT",
+          "role": "output",
+          "family": "audio",
+          "exit": "left",
+          "jackMm": [
+            0,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "D01",
+          "label": "DC IN",
+          "role": "input",
+          "family": "dc",
+          "exit": "top",
+          "jackMm": [
+            28,
+            0
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "color": "#a1ddc8"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.routing.p02",
+      "brand": "Demo Works",
+      "kind": "effect",
+      "model": "Drive",
+      "revision": 1,
+      "footprintMm": {
+        "width": 96,
+        "depth": 128
+      },
+      "ports": [
+        {
+          "id": "A02",
+          "label": "IN",
+          "role": "input",
+          "family": "audio",
+          "exit": "right",
+          "jackMm": [
+            96,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "A03",
+          "label": "OUT",
+          "role": "output",
+          "family": "audio",
+          "exit": "left",
+          "jackMm": [
+            0,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "D02",
+          "label": "DC IN",
+          "role": "input",
+          "family": "dc",
+          "exit": "top",
+          "jackMm": [
+            48,
+            0
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "color": "#fbb07c"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.routing.p03",
+      "brand": "Demo Works",
+      "kind": "effect",
+      "model": "Echo",
+      "revision": 1,
+      "footprintMm": {
+        "width": 52,
+        "depth": 145
+      },
+      "ports": [
+        {
+          "id": "A04",
+          "label": "IN",
+          "role": "input",
+          "family": "audio",
+          "exit": "right",
+          "jackMm": [
+            52,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "A05",
+          "label": "OUT",
+          "role": "output",
+          "family": "audio",
+          "exit": "left",
+          "jackMm": [
+            0,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "D03",
+          "label": "DC IN",
+          "role": "input",
+          "family": "dc",
+          "exit": "top",
+          "jackMm": [
+            26,
+            0
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "color": "#8cd6f0"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.routing.p04",
+      "brand": "Demo Works",
+      "kind": "effect",
+      "model": "Room",
+      "revision": 1,
+      "footprintMm": {
+        "width": 106,
+        "depth": 88
+      },
+      "ports": [
+        {
+          "id": "A05",
+          "label": "IN",
+          "role": "input",
+          "family": "audio",
+          "exit": "right",
+          "jackMm": [
+            106,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "A06",
+          "label": "OUT",
+          "role": "output",
+          "family": "audio",
+          "exit": "left",
+          "jackMm": [
+            0,
+            32
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "D04",
+          "label": "DC IN",
+          "role": "input",
+          "family": "dc",
+          "exit": "top",
+          "jackMm": [
+            53,
+            0
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 100
+          }
+        }
+      ],
+      "color": "#c8b2eb"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.routing.ps1",
+      "brand": "Demo Works",
+      "kind": "power supply",
+      "model": "Power 4",
+      "revision": 1,
+      "footprintMm": {
+        "width": 180,
+        "depth": 36
+      },
+      "ports": [
+        {
+          "id": "D01",
+          "label": "D01",
+          "role": "output",
+          "family": "dc",
+          "exit": "bottom",
+          "jackMm": [
+            156,
+            36
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 250
+          }
+        },
+        {
+          "id": "D02",
+          "label": "D02",
+          "role": "output",
+          "family": "dc",
+          "exit": "bottom",
+          "jackMm": [
+            117,
+            36
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 250
+          }
+        },
+        {
+          "id": "D03",
+          "label": "D03",
+          "role": "output",
+          "family": "dc",
+          "exit": "bottom",
+          "jackMm": [
+            63,
+            36
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 250
+          }
+        },
+        {
+          "id": "D04",
+          "label": "D04",
+          "role": "output",
+          "family": "dc",
+          "exit": "bottom",
+          "jackMm": [
+            24,
+            36
+          ],
+          "connector": "Barrel",
+          "specs": {
+            "voltage": 9,
+            "currentMa": 250
+          }
+        }
+      ],
+      "color": "#f4c681"
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.routing.sw1",
+      "brand": "Demo Works",
+      "kind": "controller",
+      "model": "Loop 2X",
+      "revision": 1,
+      "footprintMm": {
+        "width": 240,
+        "depth": 44
+      },
+      "ports": [
+        {
+          "id": "A01",
+          "label": "SEND 1",
+          "role": "output",
+          "family": "audio",
+          "exit": "top",
+          "jackMm": [
+            213,
+            0
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "A03",
+          "label": "RTN 1",
+          "role": "input",
+          "family": "audio",
+          "exit": "top",
+          "jackMm": [
+            154,
+            0
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "A04",
+          "label": "SEND 2",
+          "role": "output",
+          "family": "audio",
+          "exit": "top",
+          "jackMm": [
+            86,
+            0
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "A06",
+          "label": "RTN 2",
+          "role": "input",
+          "family": "audio",
+          "exit": "top",
+          "jackMm": [
+            27,
+            0
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "J01",
+          "label": "IN",
+          "role": "input",
+          "family": "audio",
+          "exit": "right",
+          "jackMm": [
+            240,
+            12
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "J02",
+          "label": "OUT",
+          "role": "output",
+          "family": "audio",
+          "exit": "right",
+          "jackMm": [
+            240,
+            32
+          ],
+          "connector": "TS"
+        }
+      ],
+      "color": "#a7c7ec",
+      "loopPairs": [
+        [
+          "A01",
+          "A03"
+        ],
+        [
+          "A04",
+          "A06"
+        ]
+      ],
+      "symbolPins": [
+        {
+          "portId": "A01",
+          "side": "left",
+          "offset": -41
+        },
+        {
+          "portId": "A03",
+          "side": "right",
+          "offset": -41
+        },
+        {
+          "portId": "A04",
+          "side": "left",
+          "offset": 42
+        },
+        {
+          "portId": "A06",
+          "side": "right",
+          "offset": 42
+        },
+        {
+          "portId": "J01",
+          "side": "left",
+          "offset": 0
+        },
+        {
+          "portId": "J02",
+          "side": "right",
+          "offset": 0
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "id": "demo.routing.jb1",
+      "brand": "Demo Works",
+      "kind": "junction box",
+      "model": "Link",
+      "revision": 1,
+      "footprintMm": {
+        "width": 78,
+        "depth": 52
+      },
+      "ports": [
+        {
+          "id": "J01",
+          "label": "A",
+          "role": "output",
+          "family": "audio",
+          "exit": "left",
+          "jackMm": [
+            0,
+            16
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "J02",
+          "label": "B",
+          "role": "input",
+          "family": "audio",
+          "exit": "left",
+          "jackMm": [
+            0,
+            36
+          ],
+          "connector": "TS"
+        },
+        {
+          "id": "input",
+          "label": "IN",
+          "role": "input",
+          "connector": "TS",
+          "family": "audio",
+          "jackMm": [
+            78,
+            16
+          ],
+          "exit": "right"
+        },
+        {
+          "id": "output",
+          "label": "OUT",
+          "role": "output",
+          "connector": "TS",
+          "family": "audio",
+          "jackMm": [
+            78,
+            36
+          ],
+          "exit": "right"
+        }
+      ],
+      "internalLinks": [
+        [
+          "input",
+          "J01"
+        ],
+        [
+          "J02",
+          "output"
+        ]
+      ],
+      "color": "#88d3ca"
+    }
+  ],
+  "instances": [
+    {
+      "id": "P01",
+      "definitionId": "demo.routing.p01",
+      "revision": 1,
+      "position": [
+        245,
+        410
+      ],
+      "label": "Boost"
+    },
+    {
+      "id": "P02",
+      "definitionId": "demo.routing.p02",
+      "revision": 1,
+      "position": [
+        555,
+        410
+      ],
+      "label": "Drive"
+    },
+    {
+      "id": "P03",
+      "definitionId": "demo.routing.p03",
+      "revision": 1,
+      "position": [
+        245,
+        700
+      ],
+      "label": "Echo"
+    },
+    {
+      "id": "P04",
+      "definitionId": "demo.routing.p04",
+      "revision": 1,
+      "position": [
+        555,
+        700
+      ],
+      "label": "Room"
+    },
+    {
+      "id": "PS1",
+      "definitionId": "demo.routing.ps1",
+      "revision": 1,
+      "position": [
+        780,
+        120
+      ],
+      "label": "Power 4"
+    },
+    {
+      "id": "SW1",
+      "definitionId": "demo.routing.sw1",
+      "revision": 1,
+      "position": [
+        400,
+        120
+      ],
+      "label": "Loop 2X"
+    },
+    {
+      "id": "JB1",
+      "definitionId": "demo.routing.jb1",
+      "revision": 1,
+      "position": [
+        20,
+        120
+      ],
+      "label": "Link"
+    }
+  ],
+  "connections": [
+    {
+      "id": "A01",
+      "family": "audio",
+      "from": {
+        "instanceId": "SW1",
+        "portId": "A01"
+      },
+      "to": {
+        "instanceId": "P01",
+        "portId": "A01"
+      },
+      "name": "L1_SEND",
+      "display": "label"
+    },
+    {
+      "id": "A02",
+      "family": "audio",
+      "from": {
+        "instanceId": "P01",
+        "portId": "A02"
+      },
+      "to": {
+        "instanceId": "P02",
+        "portId": "A02"
+      }
+    },
+    {
+      "id": "A03",
+      "family": "audio",
+      "from": {
+        "instanceId": "P02",
+        "portId": "A03"
+      },
+      "to": {
+        "instanceId": "SW1",
+        "portId": "A03"
+      },
+      "name": "L1_RTN",
+      "display": "label"
+    },
+    {
+      "id": "A04",
+      "family": "audio",
+      "from": {
+        "instanceId": "SW1",
+        "portId": "A04"
+      },
+      "to": {
+        "instanceId": "P03",
+        "portId": "A04"
+      },
+      "name": "L2_SEND",
+      "display": "label"
+    },
+    {
+      "id": "A05",
+      "family": "audio",
+      "from": {
+        "instanceId": "P03",
+        "portId": "A05"
+      },
+      "to": {
+        "instanceId": "P04",
+        "portId": "A05"
+      }
+    },
+    {
+      "id": "A06",
+      "family": "audio",
+      "from": {
+        "instanceId": "P04",
+        "portId": "A06"
+      },
+      "to": {
+        "instanceId": "SW1",
+        "portId": "A06"
+      },
+      "name": "L2_RTN",
+      "display": "label"
+    },
+    {
+      "id": "J01",
+      "family": "audio",
+      "from": {
+        "instanceId": "JB1",
+        "portId": "J01"
+      },
+      "to": {
+        "instanceId": "SW1",
+        "portId": "J01"
+      }
+    },
+    {
+      "id": "J02",
+      "family": "audio",
+      "from": {
+        "instanceId": "SW1",
+        "portId": "J02"
+      },
+      "to": {
+        "instanceId": "JB1",
+        "portId": "J02"
+      }
+    },
+    {
+      "id": "D01",
+      "family": "dc",
+      "from": {
+        "instanceId": "PS1",
+        "portId": "D01"
+      },
+      "to": {
+        "instanceId": "P01",
+        "portId": "D01"
+      }
+    },
+    {
+      "id": "D02",
+      "family": "dc",
+      "from": {
+        "instanceId": "PS1",
+        "portId": "D02"
+      },
+      "to": {
+        "instanceId": "P02",
+        "portId": "D02"
+      }
+    },
+    {
+      "id": "D03",
+      "family": "dc",
+      "from": {
+        "instanceId": "PS1",
+        "portId": "D03"
+      },
+      "to": {
+        "instanceId": "P03",
+        "portId": "D03"
+      }
+    },
+    {
+      "id": "D04",
+      "family": "dc",
+      "from": {
+        "instanceId": "PS1",
+        "portId": "D04"
+      },
+      "to": {
+        "instanceId": "P04",
+        "portId": "D04"
+      }
+    }
+  ],
+  "board": {
+    "width": 660,
+    "depth": 400,
+    "placements": [
+      {
+        "id": "PS1",
+        "rotation": 0,
+        "center": [
+          330,
+          36
+        ],
+        "locked": true
+      },
+      {
+        "id": "SW1",
+        "rotation": 0,
+        "center": [
+          330,
+          352
+        ],
+        "locked": true
+      },
+      {
+        "id": "JB1",
+        "rotation": 0,
+        "center": [
+          574,
+          352
+        ],
+        "locked": true
+      },
+      {
+        "id": "P03",
+        "center": [
+          261,
+          192.5
+        ],
+        "rotation": 0,
+        "locked": false
+      },
+      {
+        "id": "P04",
+        "center": [
+          122,
+          164
+        ],
+        "rotation": 0,
+        "locked": false
+      },
+      {
+        "id": "P01",
+        "center": [
+          563,
+          173
+        ],
+        "rotation": 0,
+        "locked": false
+      },
+      {
+        "id": "P02",
+        "center": [
+          427,
+          184
+        ],
+        "rotation": 0,
+        "locked": false
+      }
+    ],
+    "routes": [
+      {
+        "id": "A01",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            423,
+            251
+          ],
+          [
+            615,
+            251
+          ],
+          [
+            615,
+            152
+          ]
+        ]
+      },
+      {
+        "id": "A02",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": []
+      },
+      {
+        "id": "A03",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            343,
+            152
+          ],
+          [
+            343,
+            306
+          ],
+          [
+            364,
+            306
+          ]
+        ]
+      },
+      {
+        "id": "A04",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            296,
+            211
+          ],
+          [
+            323,
+            211
+          ],
+          [
+            323,
+            152
+          ]
+        ]
+      },
+      {
+        "id": "A05",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": []
+      },
+      {
+        "id": "A06",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            45,
+            152
+          ],
+          [
+            45,
+            306
+          ],
+          [
+            237,
+            306
+          ]
+        ]
+      },
+      {
+        "id": "D01",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            396,
+            93
+          ],
+          [
+            563,
+            93
+          ]
+        ]
+      },
+      {
+        "id": "D02",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            357,
+            99
+          ],
+          [
+            427,
+            99
+          ]
+        ]
+      },
+      {
+        "id": "D03",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            303,
+            99
+          ],
+          [
+            261,
+            99
+          ]
+        ]
+      },
+      {
+        "id": "D04",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": [
+          [
+            264,
+            93
+          ],
+          [
+            122,
+            93
+          ]
+        ]
+      },
+      {
+        "id": "J01",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": []
+      },
+      {
+        "id": "J02",
+        "locked": false,
+        "slack": 20,
+        "stale": false,
+        "bends": []
+      }
+    ],
+    "dimensions": []
+  },
+  "name": "Loop Routing",
+  "groups": [
+    {
+      "id": "loop1",
+      "name": "Drive",
+      "members": [
+        "P01",
+        "P02"
+      ],
+      "loop": {
+        "controller": "SW1",
+        "send": "A01",
+        "ret": "A03"
+      }
+    },
+    {
+      "id": "loop2",
+      "name": "Space",
+      "members": [
+        "P03",
+        "P04"
+      ],
+      "loop": {
+        "controller": "SW1",
+        "send": "A04",
+        "ret": "A06"
+      }
+    }
+  ]
+}

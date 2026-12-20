@@ -212,7 +212,8 @@ function App() {
   function back(direction:'undo'|'redo') {select();step(direction)}
   useEffect(()=>{
     function keys(e:KeyboardEvent) {
-      if (modal||labelPin||settings||grouping||busy||e.defaultPrevented||e.isComposing) return
+      if (modal||labelPin||settings||grouping||busy||e.defaultPrevented||e.isComposing ||
+        (e.target instanceof Element && e.target.closest('dialog'))) return
       const k=e.key.toLowerCase()
       if ((e.ctrlKey||e.metaKey) && k==='s') {
         e.preventDefault()

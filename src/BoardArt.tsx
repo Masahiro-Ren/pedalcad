@@ -8,6 +8,7 @@ const paths={
   movePart:'M4 3l16 8-7 2-3 7z',
   route:'M8 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0m14 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 6h7l-6 12h7',
   measure:'M2 15 15 2l7 7L9 22zM6 11l3 3m1-7 3 3m1-7 3 3',
+  optimize:'M3 6h9a3 3 0 0 1 0 6H8a3 3 0 0 0 0 6h13m-4-4 4 4-4 4M3 10V2',
   panel:'M2 4h20v16H2zM9 4v16m8-11-3 3 3 3'
 }
 export function Icon({name}:{name:keyof typeof paths}) {
@@ -105,7 +106,7 @@ export function Enclosure({part}:{part:Part}) {
           {plate(port.label,x,47,5.6,Math.max(1,step-3))}</g>
       })}
     </>:d.kind==='controller'?<>
-      {plate(name+' / MIDI',50,14,7,80)}
+      {plate(d.ports.some(p=>p.family==='midi')?name+' / MIDI':name,50,14,7,80)}
       {[21,50,79].map(x=><Switch key={x} x={x} y={37}/>)}
     </>:d.kind==='junction box'?<>
       {plate(name,50,18,9,76)}

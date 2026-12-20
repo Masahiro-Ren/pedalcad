@@ -4,6 +4,7 @@ import type { Board, Placement, Point, Project, Route } from './editor.ts'
 import { distance, layout, mm, putPart, putRoute, resizeBoard, snapPoint, type Layout, type Run } from './board.ts'
 import { Dimension, Enclosure, Icon, Surface } from './BoardArt.tsx'
 import { BoardInspector, Inventory } from './BoardPanels.tsx'
+import { OptimizeDialog } from './OptimizeDialog.tsx'
 import type { Key, Translate } from './i18n.ts'
 import { samePin } from './model.mjs'
 
@@ -43,6 +44,7 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
   const [startPoint,setStartPoint]=useState<Point>()
   const [cursor,setCursor]=useState<Point>([0,0])
   const [message,report]=useState<Key>()
+  const [optimizing,setOptimizing]=useState(false)
   const base=useMemo(()=>active?layout(p):null,[active,p])
   const preview=useMemo(()=>drag?.preview?layout(drag.preview):null,[drag?.preview])
   const data=preview??base
@@ -60,7 +62,7 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
   function cancel() {
     setTool('movePart');setDraft(undefined);setDrag(undefined);setStartPoint(undefined);report(undefined)
   }
-  useLayoutEffect(()=>{cancel()},[p,active])
+  useLayoutEffect(()=>{cancel();setOptimizing(false)},[p,active])
   useLayoutEffect(()=>{if (!selection.cable) setDraft(undefined)},[selection.cable])
   function pick(s:Selection={}) {cancel();select(s)}
   function put(patch:Partial<Placement>) {
@@ -90,7 +92,7 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
     setCamera({x:u-(u-cam.x)*z/cam.z,y:v-(v-cam.y)*z/cam.z,z})
   }
   useEffect(()=>{
-    if (!active || disabled) return
+    if (!active || disabled || optimizing) return
     function key(e:KeyboardEvent) {
       if (e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
         (e.target instanceof Element && e.target.closest('input,select,dialog,[role=menu]'))) return
@@ -195,6 +197,8 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
         <div className="tools boardTools">
           {(['movePart','route','measure'] as const).map((id,i)=><button key={id} data-tool={id} aria-pressed={tool===id}
             title={t(id)+' · '+'VWM'[i]} onClick={()=>mode(id)}><Icon name={id}/>{t(id)}</button>)}
+          <button id="optimize" aria-haspopup="dialog" disabled={!!draft || !!drag || !runs.some(r=>r.route.bends)}
+            onClick={()=>{cancel();setOptimizing(true)}}><Icon name="optimize"/>{t('optimize')}</button>
           <span className="grow"/>
           <label><input type="checkbox" checked={snap} onChange={()=>setSnap(!snap)}/>{t('snap')}</label>
           <label><input type="checkbox" checked={guides} onChange={()=>setGuides(!guides)}/>{t('airwires')}</label>
@@ -276,6 +280,8 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
       </section>
       <BoardInspector {...{data,part,run,t,pick,put,update,resize,dimensions,rot}} start={begin} drawing={!!draft}/>
     </main>
+    {optimizing && <OptimizeDialog {...{p,t,data,selection}} close={()=>setOptimizing(false)}
+      save={next=>{setOptimizing(false);commit(next)}}/>}
     <footer className="boardFooter">
       <span role="status" className={hint?'warning':''}>{hint?t(hint):!parts.length?t('fromSchema'):
         end?t('bendHint')+' '+end.label:tool==='route'?t('routeHint'):tool==='measure'?t('rulerHint'):t('moveHint')}</span>

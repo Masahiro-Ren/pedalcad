@@ -39,6 +39,22 @@ Open [Two Loops](examples/two-loops.pedalcad) and choose **Groups → Detect loo
 
 ![Sunday Set in Studio dark. Seven devices sit on a 400 × 360 mm board with nine manually routed cables. The inspector shows detachable cable and fixed lead lengths separately.](assets/sunday-board.png)
 
+#### Optimize existing routes (new in v0.4.0)
+
+Open [Loop Routing](examples/loop-routing.pedalcad) and choose **Board → Optimize routes**. The preview overlays the proposed paths in mint on the original amber paths. Click a changed cable to focus on it. The length and bend totals cover the changed cables and include the slack you set.
+
+- **Choose the scope.** With nothing selected, PedalCAD checks all eligible cables. Select a cable first to work on just that cable. Select a device or a schematic group to work on the cables attached to it.
+- **Compare the routes.** Switch between **Original** and **Preview**. Open **Advanced options** to change the selection, relax the per-cable length limit or allow up to two extra bends per loop to reduce projected area. Choose **Update preview** after changing an option.
+- **Apply or cancel.** The project stays unchanged until you choose **Apply**. Undo the whole edit with **Ctrl+Z**. Device positions, jack assignments, cable IDs and slack stay fixed.
+
+To try the example below, select the **Space** group in **Schematic**, switch to **Board** and choose **Optimize routes**. Under **Advanced options**, allow two extra bends and choose **Update preview**. The second loop now follows the bottom edges of Room and Echo.
+
+![Preview of Loop Routing. The proposed return path reduces the second loop’s projected area from 416.63 to 224.51 square centimetres.](assets/loop-optimization.png)
+
+The optimizer searches for local improvements on a flat board. It checks jack exits, plug and enclosure clearance and proximity between parallel audio and DC runs. It leaves locked, unrouted, unselected and unreviewed cables alone. Existing crossings and overlaps stay in place. It does not create new crossings or route unfinished cables.
+
+Area comparisons require a confirmed, fully routed serial loop with a simple projection. The calculation joins jacks within each device with straight lines and omits loops through patch bays. A smaller projected area does not predict how much noise you will hear. Check the fit, actual plugs and bend radius before cutting cable.
+
 ## Run from source
 
 PedalCAD currently runs from source. See [package.json](package.json) for the version of this checkout. The desktop workflow has been tested on Windows 11. macOS and Linux testing is pending.
@@ -113,7 +129,7 @@ Use Command in place of Ctrl on macOS. Scroll to zoom. In Move mode, drag the ba
 
 ## Development
 
-PedalCAD uses Electron, React, TypeScript, Vite, SVG and Zustand. The current board editor supports one flat rectangular surface and manual routing. Automatic routing and 3D views are future work.
+PedalCAD uses Electron, React, TypeScript, Vite, SVG and Zustand. The board editor supports manual routing on one flat rectangular surface. A local Web Worker optimizes existing routes. Future plans include automatic placement, automatic routing and 3D views.
 
 ```sh
 npm test
