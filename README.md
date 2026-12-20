@@ -4,7 +4,7 @@
 
 PedalCAD is a free, open-source desktop editor for planning guitar pedalboards. Draw your signal chain, arrange the pedals at physical scale and estimate how much cable you need. Both views share a single `.pedalcad` project and work offline after setup.
 
-[Loop label](#loop-label-new-in-v021-and-later) · [Run from source](#run-from-source) · [Windows security notice](#windows-security-notice) · [Route your first cable](#route-your-first-cable) · [Keyboard shortcuts](#keyboard-shortcuts)
+[Loop label](#loop-label-new-in-v021-and-later) · [Portable test builds](#portable-test-builds) · [Run from source](#run-from-source) · [Windows security notice](#windows-security-notice) · [Route your first cable](#route-your-first-cable) · [Keyboard shortcuts](#keyboard-shortcuts)
 
 ## One project, two views
 
@@ -57,9 +57,22 @@ The optimizer searches for local improvements on a flat board. It checks jack ex
 
 Area comparisons require a confirmed, fully routed serial loop with a simple projection. The calculation joins jacks within each device with straight lines and omits loops through patch bays. A smaller projected area does not predict how much noise you will hear. Check the fit, actual plugs and bend radius before cutting cable.
 
+## Portable test builds
+
+These x64 builds include Electron and run offline without installing Node.js. Extract the **entire archive** to a writable folder. Keep the executable together with its supporting files.
+
+| Platform | Archive | After extraction |
+| --- | --- | --- |
+| Windows | `PedalCAD-<version>-win-x64.zip` | Open `PedalCAD\PedalCAD.exe`. Read the [Windows security notice](#windows-security-notice) first. |
+| Linux | `PedalCAD-<version>-linux-x64.tar.gz` | Extract with `tar -xzf` followed by the archive name. Run `./PedalCAD/pedalcad` from the parent directory in a desktop session. |
+
+Choose **Project → Open** and try a project in `PedalCAD/examples/`. Use **Save As** to keep your own projects outside the extracted folder. Replace the whole application folder when upgrading. Your library, preferences and recovery data stay in your OS user profile.
+
+For local builds and the manual GitHub Actions workflow, see [Build portable archives](#build-portable-archives).
+
 ## Run from source
 
-PedalCAD currently runs from source. See [package.json](package.json) for the version of this checkout. The desktop workflow has been tested on Windows 11. macOS and Linux testing is pending.
+See [package.json](package.json) for the version of this checkout. The desktop workflow has been tested from source on Windows 11. macOS and Linux desktop testing is pending.
 
 Use Node.js 24 or 26 with npm. Node.js 22.12 or later in the 22.x series is also supported by the toolchain. From a fresh checkout, run these commands in the directory containing `package.json`.
 
@@ -75,7 +88,7 @@ In **Settings**, choose English, Japanese or Simplified Chinese. The app follows
 ### Windows security notice
 
 > [!WARNING]
-> PedalCAD does not yet have a publisher signature. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) may warn about an unfamiliar download. On Windows 11, [Smart App Control](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) may block an unsigned executable or DLL. During development, Windows has blocked `electron.exe`. A separate warning named `dxcompiler.dll`, a graphics library bundled with Electron.
+> PedalCAD does not yet have a publisher signature. [Microsoft Defender SmartScreen](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation) may warn about an unfamiliar download. On Windows 11, [Smart App Control](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions) may block an unsigned executable or DLL. Windows application control has blocked the extracted `PedalCAD.exe` during testing. Development builds have also triggered warnings for `electron.exe` and `dxcompiler.dll`.
 >
 > If a warning appears, check the file name, path and source. Keep Windows protection enabled. If you cannot verify the file, stop and use the browser preview below if the build tools are available.
 
@@ -141,6 +154,27 @@ npm run test:desktop
 ```
 
 The desktop test uses an isolated profile under `out/`, substitutes paths for native file dialogs and captures screenshots of both editors. Run the build before the desktop test.
+
+### Build portable archives
+
+**GitHub Actions.** Open **Actions → Portable packages → Run workflow** and select a branch containing [the workflow](.github/workflows/portable.yml). The Windows and Ubuntu jobs build and check their own archives. Download the two archives and their matching `.sha256` files from the run within seven days. Publishing a GitHub Release is a separate manual step.
+
+**Local builds.** After `npm ci`, run `node node_modules/electron/install.js` once if Electron has not yet downloaded its runtime. Use the command for your host system. Packaging reuses the local Electron runtime and the system `tar` command.
+
+| Build host | Command |
+| --- | --- |
+| Windows x64, PowerShell | `npm.cmd run package:win` |
+| Linux x64 | `npm run package:linux` |
+
+The archive and checksum appear in `release/`. The version comes from the current checkout, including any development suffix. Run these checks after building.
+
+| Command | What it checks |
+| --- | --- |
+| `npm run test:portable` | Verify the checksum, extract the archive and check its contents. |
+| `npm run test:portable -- --launch` | Also launch the extracted executable with a temporary profile. Check that the editor requests its component library and stays running. The Windows packaging job runs this check. |
+| `npm run test:portable -- --desktop` | Run the editor regression suite against the extracted application code using the development Electron runtime. This requires a desktop session. |
+
+Before publishing, launch the extracted executable on a clean machine with normal security settings. The Windows Server runner cannot establish whether Windows 11 will allow a downloaded executable to start. Check offline startup, native file dialogs, saving and reopening a project, and replacing the app without losing user data.
 
 ## How route optimization works
 

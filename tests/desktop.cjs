@@ -5,6 +5,8 @@ const fs = require('node:fs')
 const path = require('node:path')
 const assert = require('node:assert/strict')
 const out = path.resolve(__dirname,'../out')
+const bundle = process.env.PEDALCAD_TEST_BUNDLE
+const examples = path.join(bundle || path.resolve(__dirname, '..'), 'examples')
 fs.mkdirSync(out,{recursive:true})
 const profile = fs.mkdtempSync(path.join(out,'smoke-'))
 app.setPath('userData',profile)
@@ -361,7 +363,7 @@ async function run(win) {
 
   win.setSize(1480,940)
   await settings('0','light')
-  openPath=path.resolve(__dirname,'../examples/two-loops.pedalcad')
+  openPath=path.join(examples,'two-loops.pedalcad')
   await menu('project','open')
   assert.equal(await count('.device'),5)
   assert.equal(await count('.connection'),6)
@@ -416,7 +418,7 @@ async function run(win) {
   assert.equal(await evaluate("document.querySelector('.groupHandle text').textContent"),'My pedals')
   console.log('PASS loop review / apply / highlight / ungroup / undo / multi-select / save / reopen')
 
-  openPath=path.resolve(__dirname,'../examples/loop-routing.pedalcad')
+  openPath=path.join(examples,'loop-routing.pedalcad')
   await menu('project','open')
   const routed=JSON.parse(fs.readFileSync(openPath,'utf8'))
   assert.equal(await count('.physicalRun'),12)
@@ -509,4 +511,4 @@ async function run(win) {
   await capture('dc-crossing',{x:center.x-145,y:center.y-122,width:290,height:244})
   console.log('PASS actual footprints / circular hardware / DC beneath signals on board and preview')
 }
-require('../desktop/main.cjs')
+require(bundle ? path.join(bundle, 'resources/app.asar') : '../desktop/main.cjs')
