@@ -1,5 +1,7 @@
 # PedalCAD
 
+[![CI](https://github.com/Masahiro-Ren/pedalcad/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Masahiro-Ren/pedalcad/actions/workflows/ci.yml)
+
 PedalCAD is a free, open-source desktop editor for planning guitar pedalboards. Draw your signal chain, arrange the pedals at physical scale and estimate how much cable you need. Both views share a single `.pedalcad` project and work offline after setup.
 
 [Loop label](#loop-label-new-in-v021-and-later) · [Run from source](#run-from-source) · [Windows security notice](#windows-security-notice) · [Route your first cable](#route-your-first-cable) · [Keyboard shortcuts](#keyboard-shortcuts)
