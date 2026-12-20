@@ -83,7 +83,7 @@ function expand(box:Rect):Rect {
   const g=clearance-epsilon
   return {x:box.x-g,y:box.y-g,w:box.w+2*g,h:box.h+2*g}
 }
-type Obstacle={box:Rect,body?:string}
+type Obstacle={box:Rect,body?:string,cable?:string}
 function escape(jack:Run['a']) {
   const {at,plug}=jack
   const dx=plug.x+plug.w/2-at[0],dy=plug.y+plug.h/2-at[1]
@@ -96,16 +96,22 @@ function escape(jack:Run['a']) {
   return end
 }
 
-export function corridor(view:Layout,r:Run) {
-  const a=r.a.at,b=r.b.at,start=escape(r.a),end=escape(r.b)
-  if (!start || !end) return
+// Parts and plugs stay fixed for the entire optimization, including the second pass.
+export function fixedObstacles(view:Layout) {
   const obstacles:Obstacle[]=[]
   for (const part of view.parts) {
     obstacles.push({box:expand(part.box),body:part.id})
     for (const jack of part.jacks) {
-      if (jack.cable && jack.cable!==r.id && !jack.port.fixedMm) obstacles.push({box:expand(jack.plug)})
+      if (jack.cable && !jack.port.fixedMm) obstacles.push({box:expand(jack.plug),cable:jack.cable})
     }
   }
+  return obstacles
+}
+
+export function corridor(view:Layout,r:Run,fixed=fixedObstacles(view)) {
+  const a=r.a.at,b=r.b.at,start=escape(r.a),end=escape(r.b)
+  if (!start || !end) return
+  const obstacles=fixed.filter(o=>o.cable!==r.id)
   function valid(path:Point[]) {
     if (path.length<2 || selfContact(path,false,clearance)) return false
     const edge=rim+clearance
@@ -130,7 +136,7 @@ export function corridor(view:Layout,r:Run) {
   return {start,end,obstacles,valid}
 }
 
-type Corridor=NonNullable<ReturnType<typeof corridor>>
+export type Corridor=NonNullable<ReturnType<typeof corridor>>
 // Work in both axes. The nearest rails from boxes, plug edges and existing
 // bends keep the candidate count bounded even for a large board.
 export function* alternatives(path:Point[],space:Corridor,extra:boolean) {

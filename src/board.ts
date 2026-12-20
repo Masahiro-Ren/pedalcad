@@ -148,9 +148,9 @@ export function layout(p:Project) {
   })
   const valid=runs.filter(r=>r.status==='routed')
   const total=valid.reduce((sum,r)=>sum+(r.fixed?0:r.length),0)
-  // A long guide to the staging area can lie exactly on a short patch cable.
-  // Paint actionable lines last so the pointer reaches the intended cable.
-  const layer=(r:typeof runs[number])=>r.route.bends?2:r.ready?1:0
+  // SVG paints later paths on top. Keep every routed cable above guides,
+  // and signal cables above DC regardless of the order in the project.
+  const layer=(r:typeof runs[number])=>r.route.bends ? (r.c.family==='dc'?2:3) : (r.ready?1:0)
   const drawOrder=runs.slice().sort((a,b)=>layer(a)-layer(b) ||
     distance(b.a.at,b.b.at)-distance(a.a.at,a.b.at))
   return {board,parts,runs,drawOrder,valid,total,placed:parts.filter(part=>part.placed).length}

@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
-import { selectedMembers, type Selection } from './Canvas.tsx'
-import type { Board, Placement, Point, Project, Route } from './editor.ts'
+import { selectedMembers, type Board, type Placement, type Point, type Project, type Route, type Selection } from './editor.ts'
 import { distance, layout, mm, putPart, putRoute, resizeBoard, snapPoint, type Layout, type Run } from './board.ts'
-import { Dimension, Enclosure, Icon, Surface } from './BoardArt.tsx'
+import { CableStroke, Dimension, Enclosure, Icon, Surface } from './BoardArt.tsx'
 import { BoardInspector, Inventory } from './BoardPanels.tsx'
 import { OptimizeDialog } from './OptimizeDialog.tsx'
 import type { Key, Translate } from './i18n.ts'
@@ -17,7 +16,6 @@ type Tool='movePart'|'route'|'measure'
 type Draft={reverse:boolean,bends:Point[]}
 type Drag={start:Point,cam:Camera,part?:string,bend?:number,preview?:Project}
 const colors={audio:'#70e7bc',dc:'#ffb669',midi:'#bdabff',expression:'#ff9cc9'}
-const points=(list:Point[])=>list.join(' ')
 const relative=(a:Point,b:Point):Point=>[a[0]-b[0],a[1]-b[1]]
 
 function fit({board,parts,runs}:Layout,[w,h]:number[]):Camera {
@@ -189,6 +187,32 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
   const members=selectedMembers(p,selection)
   const related=new Set(parts.filter(i=>members.includes(i.id)).flatMap(i=>i.jacks.map(j=>j.cable)))
   const highlight=(id?:string)=>!!id && (id===run?.id || related.has(id))
+  const wires=data.drawOrder.map(r=>{
+    const selected=highlight(r.id),guide=!r.route.bends
+    if (guide && !guides && !selected) return null
+    const color=guide?(selected?'#ffffff':'#dde5f3'):r.status==='reviewRun'?'#ff9760':colors[r.c.family]
+    const opacity=(run || selection.group) && !selected ? .38 : draft && r===run ? .28 : guide && !selected ? .72 : 1
+    return <g key={'wire-'+r.id} data-cable={r.id} className={guide?'airwire':'physicalRun'}>
+      {guide ? <polyline points={r.path.join(' ')} stroke={color} fill="none" opacity={opacity}
+        vectorEffect="non-scaling-stroke" strokeWidth={selected?1.8:1} pointerEvents="none"/> :
+        <CableStroke path={r.path} color={color} opacity={opacity} width={r===run?3.4:2.7}
+          dash={r.route.stale?'6 3':undefined}/>}
+      {r.path.slice(1).map(([x,y],i)=><line key={i} data-hit="line" data-line={r.id} data-segment={i}
+        x1={r.path[i][0]} y1={r.path[i][1]} x2={x} y2={y} stroke="transparent"
+        strokeWidth="11" vectorEffect="non-scaling-stroke"
+        onDoubleClick={e=>{
+          if (tool!=='movePart'||!r.route.bends||r.route.locked) return
+          const bends=r.route.bends.slice()
+          bends.splice(i,0,position(e))
+          commit(putRoute(p,r,{bends}))
+        }}/>)}
+    </g>
+  })
+  if (draft && run && start) {
+    const firstSignal=run.c.family==='dc'?data.drawOrder.findIndex(r=>r.route.bends && r.c.family!=='dc'):-1
+    wires.splice(firstSignal<0?wires.length:firstSignal,0,
+      <CableStroke key="draft" path={[start.at,...draft.bends,cursor]} color={colors[run.c.family]} width={2.6}/>)
+  }
   const hint=notice??message
   return <>
     <main className="boardEditor">
@@ -220,34 +244,13 @@ export function BoardEditor({p,active,disabled,selection,select,t,commit,notice}
                 <Enclosure part={i}/>
                 {(members.includes(i.id) || !!i.warnings.size) && <rect className={members.includes(i.id)?'pickedPart':''} x={-i.w/2-3} y={-i.h/2-3} width={i.w+6} height={i.h+6}
                   rx="6" fill="none" stroke={i.warnings.size?'#ff975b':'#8fffea'} strokeWidth="2" vectorEffect="non-scaling-stroke"/>}
-                {i.place.locked && <path d={`M${-i.w/2+4} ${-i.h/2+8}h9v7h-9z m2 0v-3a2.5 2.5 0 0 1 5 0v3`} stroke="white" fill="#192333"/>}
+                {i.place.locked && <path transform={`translate(${-i.w/2+4} ${-i.h/2+6}) scale(.8)`}
+                  d="M0 0h9v7h-9z m2 0v-3a2.5 2.5 0 0 1 5 0v3" stroke="white" fill="#192333"/>}
               </g>)}
               {plugs && parts.map(i=>i.jacks.map(({port,plug:r,cable})=>cable && !port.fixedMm &&
                 <rect key={port.id} x={r.x} y={r.y} width={r.w} height={r.h} rx="1.5" stroke={colors[port.family]}
                   fill={colors[port.family]} fillOpacity=".22" pointerEvents="none"/>))}
-              {data.drawOrder.map(r=>{
-                const selected=highlight(r.id),guide=!r.route.bends
-                if (guide && !guides && !selected) return null
-                const color=guide?(selected?'#ffffff':'#dde5f3'):r.status==='reviewRun'?'#ff9760':colors[r.c.family]
-                const opacity=(run || selection.group) && !selected ? .38 : draft && r===run ? .28 : guide && !selected ? .72 : 1
-                return <g key={r.id} className={guide?'airwire':'physicalRun'} opacity={opacity}>
-                  {!guide && <polyline points={points(r.path)} stroke="#030612" fill="none" strokeWidth="4.5" strokeLinejoin="round"/>}
-                  <polyline points={points(r.path)} stroke={color} fill="none" strokeLinejoin="round"
-                    vectorEffect={guide?'non-scaling-stroke':undefined} strokeWidth={guide?(selected?1.8:1):r===run?3.4:2.7}
-                    strokeDasharray={r.route.stale?'6 3':undefined} pointerEvents="none"/>
-                  {r.path.slice(1).map(([x,y],i)=><line key={i} data-hit="line" data-line={r.id} data-segment={i}
-                    x1={r.path[i][0]} y1={r.path[i][1]} x2={x} y2={y} stroke="transparent"
-                    strokeWidth="11" vectorEffect="non-scaling-stroke"
-                    onDoubleClick={e=>{
-                      if (tool!=='movePart'||!r.route.bends||r.route.locked) return
-                      const bends=r.route.bends.slice()
-                      bends.splice(i,0,position(e))
-                      commit(putRoute(p,r,{bends}))
-                    }}/>)}
-                </g>
-              })}
-              {draft && run && start && <polyline points={points([start.at,...draft.bends,cursor])}
-                stroke={colors[run.c.family]} strokeWidth="2.6" strokeLinejoin="round" fill="none" pointerEvents="none"/>}
+              {wires}
               {parts.map((i,k)=>i.jacks.map((j,n)=>{
                 const color=colors[j.port.family],activeJack=highlight(j.cable)
                 return <g key={j.port.id} transform={`translate(${j.at})`} data-hit="jack" data-part={k} data-jack={n}

@@ -15,7 +15,8 @@ export function Icon({name}:{name:keyof typeof paths}) {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
     strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={paths[name]}/></svg>
 }
-export function Surface({board:{width:w,depth:h}}:{board:Board}) {
+export function Surface({board}:{board:Board}) {
+  const {width:w,depth:h}=board
   return <>
     <defs>
       <linearGradient id="metal" x2="1" y2=".1">
@@ -39,15 +40,32 @@ export function Surface({board:{width:w,depth:h}}:{board:Board}) {
         <circle r=".8" cx="10" cy="10" fill="#9eb2ca55"/>
       </pattern>
     </defs>
+    <BoardPlate board={board}/>
+    <Dimension a={[0,-16]} b={[w,-16]} base/>
+    <Dimension a={[-16,h]} b={[-16,0]} base/>
+  </>
+}
+
+export function BoardPlate({board:{width:w,depth:h}}:{board:Board}) {
+  return <>
     <rect width={w} height={h} rx="7" fill="url(#metal)" stroke="#9da8b6"/>
     <rect x="2" y="2" width={w-4} height={h-4} rx="5" fill="#58616b" stroke="#272f3a"/>
     <rect x="5" y="5" width={w-10} height={h-10} rx="3" fill="url(#fabric)" stroke="#c8d2dc" strokeWidth="2"/>
     {[3.6,w-3.6].map(x=>[3.6,h-3.6].map(y=><g key={x+','+y}>
       <circle cx={x} cy={y} r="2" fill="url(#steel)"/><path d={`M${x-1} ${y-1}l2 2m-2 0l2 -2`} stroke="#20283a" strokeWidth=".6"/>
     </g>))}
-    <Dimension a={[0,-16]} b={[w,-16]} base/>
-    <Dimension a={[-16,h]} b={[-16,0]} base/>
   </>
+}
+
+// An opaque edge keeps the upper cable distinct even when selection dims it.
+export function CableStroke({path,color,width,opacity=1,dash}:{
+  path:Point[],color:string,width:number,opacity?:number,dash?:string
+}) {
+  const points=path.join(' ')
+  return <g fill="none" strokeLinejoin="round" pointerEvents="none">
+    <polyline points={points} stroke="#080c12" strokeWidth={width+1.8}/>
+    <polyline points={points} stroke={color} strokeWidth={width} strokeOpacity={opacity} strokeDasharray={dash}/>
+  </g>
 }
 
 export function Dimension({a,b,base=false}:{a:Point,b:Point,base?:boolean}) {
@@ -61,63 +79,100 @@ export function Dimension({a,b,base=false}:{a:Point,b:Point,base?:boolean}) {
     </g>
   </g>
 }
-function Switch({x,y}:{x:number,y:number}) {
-  return <g transform={`translate(${x} ${y})`}>
+function Switch({x,y,size}:{x:number,y:number,size:number}) {
+  return <g className="footswitch" transform={`translate(${x} ${y}) scale(${size})`}>
     <circle cy="-17" r="2.5" fill="#172336"/><circle cy="-17" r="1.65" fill="#baffcb"/>
     <circle cy="1" r="8.5" fill="#10162688"/>
     <circle r="8" fill="url(#metal)" stroke="#243044" strokeWidth=".7"/>
     <circle r="5.7" fill="#374152"/><circle r="4.5" fill="url(#steel)" stroke="#eff6ff" strokeWidth=".6"/>
   </g>
 }
+
 function plate(text:string,x:number,y:number,size:number,width:number,fill='#172338') {
+  const label=text.toUpperCase()
+  const units=Array.from(label).reduce((n,c)=>n+(c.charCodeAt(0)>255?1:.78),0)
   return <text x={x} y={y} fill={fill} textAnchor="middle" fontWeight="750"
-    fontSize={Math.min(size,width/Math.max(1,[...text].length)*1.32)}>{text.toUpperCase()}</text>
+    fontSize={Math.min(size,width/Math.max(1,units))}>{label}</text>
 }
-export function Enclosure({part}:{part:Part}) {
-  const {d,w,h,ref}=part, color=d.color??'#75cdbc'
-  const effect=d.kind==='effect',exp=d.kind==='expression pedal',power=d.kind==='power supply'
-  const W=effect||exp?60:power?120:100,H=effect||exp?110:55
-  const name=d.model
-  return <g transform={`translate(${-w/2} ${-h/2}) scale(${w/W} ${h/H})`}>
-    <rect y="1.5" width={W} height={H} rx="5" fill="#252c39"/>
-    <rect x=".5" y=".5" width={W-1} height={H-1} rx="4.5" fill={color} stroke="#ffffff80"/>
-    <rect width={W} height={H} rx="5" fill="url(#finish)"/>
-    {effect?<>
-      <rect x="3" y="3" width="54" height="103" rx="3" fill="none" stroke="#11233c55" strokeWidth=".7"/>
-      {[[18,16,-32],[42,16,43],[30,32,10]].map(([x,y,a])=><g key={x} transform={`translate(${x} ${y}) rotate(${a})`}>
-        <circle cy="1" r="8" fill="#10162699"/><circle r="7.6" fill="#121923" stroke="#546070" strokeWidth=".6"/>
-        <circle r="5.8" fill="#2f3845" stroke="#080d17" strokeWidth=".7"/>
-        <path d="M0 -7V-2" stroke="white" strokeWidth="1.4"/>
+
+function EffectFace({part:{d,w,h,ref}}:{part:Part}) {
+  // Wide pedals have room for one row. Narrow pedals stagger the third knob.
+  const row=w>=72 || w>h*.82
+  const size=Math.min(1,w/(row?68:48),h/(row?86:104))
+  const inset=3*size
+  const knobs=row?[[.22,.19,-32],[.5,.19,43],[.78,.19,10]]:[[.3,.15,-32],[.7,.15,43],[.5,.30,10]]
+  const labelY=h*(row ? .43 : .49)
+  return <>
+    <rect x={inset} y={inset} width={w-2*inset} height={h-2*inset} rx={inset}
+      fill="none" stroke="#11233c55" strokeWidth={.7*size}/>
+    {knobs.map(([x,y,angle])=><g key={x} className="knob" transform={`translate(${x*w} ${y*h}) scale(${size})`}>
+      <circle cy="1" r="8" fill="#10162699"/><circle r="7.6" fill="#121923" stroke="#546070" strokeWidth=".6"/>
+      <circle r="5.8" fill="#2f3845" stroke="#080d17" strokeWidth=".7"/>
+      <path d="M0 -7V-2" transform={`rotate(${angle})`} stroke="white" strokeWidth="1.4"/>
+    </g>)}
+    {plate(d.model,w/2,labelY,9*size,w*.82)}
+    {plate(d.tags?.[0]??d.brand,w/2,labelY+8*size,4.4*size,w*.8)}
+    <Switch x={w/2} y={Math.min(h*.79,h-21*size)} size={size}/>
+    {plate(ref,w/2,h-6.5*size,4.6*size,w*.8)}
+  </>
+}
+
+function face(part:Part,color:string) {
+  const {d,w,h,ref}=part, name=d.model
+  if (d.kind==='effect') return <EffectFace part={part}/>
+  if (d.kind==='expression pedal') {
+    const size=Math.min(1,w/50,h/100)
+    return <>
+      <rect x={w*.1} y={h*.05} width={w*.8} height={h*.78} rx={4*size} fill="url(#tread)" stroke="#212839" strokeWidth={2*size}/>
+      <rect x={w*.18} y={h*.41-8*size} width={w*.64} height={16*size} rx={2*size} fill="#181f2c"/>
+      {plate(name,w/2,h*.41+3*size,8*size,w*.58,color)}
+      {plate(ref+' · EXP',w/2,h*.92,5.3*size,w*.75)}
+    </>
+  }
+  if (d.kind==='power supply') {
+    const bottom=d.ports.map(port=>({port,...jackPosition(d,port)})).filter(p=>p.exit==='bottom')
+    const size=Math.min(1,h/44,w/65)
+    return <>
+      <rect x={w*.04} y={h*.1} width={w*.92} height={h*.4} rx={2*size} fill="#1c222f"/>
+      {plate(d.brand,w*.265,h*.3+2.3*size,6.5*size,w*.4,'#b3c2d4')}
+      {plate(name,w*.725,h*.3+3.4*size,10*size,w*.4,color)}
+      {bottom.map(({port,pos:[x]})=><g key={port.id}>
+        <circle cx={x} cy={h*.63} r={2.3*size} fill="#baffcb" stroke="#172336" strokeWidth={size}/>
+        {plate(port.label,x,h*.84,5.6*size,w*.85/bottom.length)}
       </g>)}
-      {plate(name,30,52,9,49)}{plate(d.tags?.[0]??d.brand,30,60,4.4,48)}
-      <Switch x={30} y={86}/>{plate(ref,30,101,4.6,48)}
-    </>:exp?<>
-      <rect x="6" y="5" width="48" height="86" rx="4" fill="url(#tread)" stroke="#212839" strokeWidth="2"/>
-      <rect x="11" y="37" width="38" height="16" rx="2" fill="#181f2c"/>
-      {plate(name,30,48,8,35,color)}{plate(ref+' · EXP',30,101,5.3,45)}
-    </>:power?<>
-      <rect x="5" y="6" width="110" height="22" rx="2" fill="#1c222f"/>
-      {plate(d.brand,32,20,6.5,46,'#b3c2d4')}{plate(name,87,21,10,48,color)}
-      {d.ports.map(port=>{
-        const {pos,exit}=jackPosition(d,port)
-        if (exit!=='bottom') return null
-        const step=110/d.ports.length,x=pos[0]*W/w
-        return <g key={port.id}><circle cx={x} cy="36" r="2.3" fill="#baffcb" stroke="#172336"/>
-          {plate(port.label,x,47,5.6,Math.max(1,step-3))}</g>
-      })}
-    </>:d.kind==='controller'?<>
-      {plate(d.ports.some(p=>p.family==='midi')?name+' / MIDI':name,50,14,7,80)}
-      {[21,50,79].map(x=><Switch key={x} x={x} y={37}/>)}
-    </>:d.kind==='junction box'?<>
-      {plate(name,50,18,9,76)}
-      {d.ports.map(port=>{
-        const {pos,exit}=jackPosition(d,port)
-        const x=pos[0]*W/w,y=pos[1]*H/h
-        return <g key={port.id}>{plate(port.label,exit==='left'?15:exit==='right'?85:x,
-          exit==='bottom'?H-8:exit==='top'?12:y+2,5.5,19)}</g>
-      })}
-    </>:<>
-      {plate(name,50,18,9,82)}{plate(ref,50,35,6,48)}
-    </>}
+    </>
+  }
+  if (d.kind==='controller') {
+    const wide=w>3*h
+    const size=Math.min(1,w/(wide?130:85),h/(wide?42:54))
+    const title=d.ports.some(p=>p.family==='midi')?name+' / MIDI':name
+    return <>
+      {plate(title,wide?w*.19:w/2,wide?h*.48:h*.25,7*size,w*(wide ? .31 : .8))}
+      {wide && plate(ref,w*.19,h*.7,5*size,w*.3)}
+      {(wide?[.45,.67,.89]:[.21,.5,.79]).map(x=><Switch key={x} x={w*x} y={h*.68} size={size}/>)}
+    </>
+  }
+  if (d.kind==='junction box') return <>
+    {plate(name,w/2,h*.35,Math.min(9,h*.18),w*.5)}
+    {d.ports.map(port=>{
+      const {pos:[x,y],exit}=jackPosition(d,port)
+      const left=exit==='left',right=exit==='right'
+      return <g key={port.id}>{plate(port.label,left?w*.15:right?w*.85:x,
+        exit==='bottom'?h*.86:exit==='top'?h*.2:y+Math.min(2,h*.04),Math.min(5.5,h*.12),w*.21)}</g>
+    })}
+  </>
+  return <>
+    {plate(name,w/2,h*.36,Math.min(9,h*.2),w*.82)}
+    {plate(ref,w/2,h*.68,Math.min(6,h*.16),w*.48)}
+  </>
+}
+
+export function Enclosure({part}:{part:Part}) {
+  const {d,w,h}=part,color=d.color??'#75cdbc'
+  const radius=Math.min(5,w/5,h/5)
+  return <g className="enclosure" transform={`translate(${-w/2} ${-h/2})`}>
+    <rect width={w} height={h} rx={radius} fill={color}/>
+    <rect width={w} height={h} rx={radius} fill="url(#finish)" stroke="#ffffff80" strokeWidth={radius*.16}/>
+    {face(part,color)}
   </g>
 }

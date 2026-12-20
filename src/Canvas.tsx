@@ -1,18 +1,12 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { cableAt, move, samePin, trace } from './model.mjs'
 import { alignmentTargets, bounds, checkLink, deviceOf, netName, showFlags, snapAxis, symbol, wire,
-  type Endpoint, type Point, type Project, type Tip } from './editor.ts'
+  selectedMembers, toggleId, type Endpoint, type Point, type Project, type Selection, type Tip } from './editor.ts'
 import { dash, familyColor, Flag, PinMark } from './graphics.tsx'
 import { flagLayout, includeFlags } from './flags.ts'
 import type { Translate } from './i18n.ts'
-
 import { moveMembers } from './groups.ts'
-import { toggle } from './Groups.tsx'
 
-export type Selection = {item?:string, cable?:string, group?:string, members?:string[]}
-export function selectedMembers(p:Project,s:Selection) {
-  return p.groups?.find(g=>g.id===s.group)?.members ?? s.members ?? (s.item?[s.item]:[])
-}
 type Props = {
   p: Project, commit: (project:Project)=>void, t: Translate, selection: Selection,
   select: (s:Selection)=>void, pending?:Endpoint, pin:(end:Endpoint)=>void,
@@ -78,7 +72,7 @@ export function Canvas({p,commit,t,selection,select,pending,pin,add,labeling,tog
     if (e.button!==0 && e.button!==1) return
     const item = e.button===0 ? p.instances.find(i=>i.id===id) : undefined
     if (item && (e.shiftKey||e.ctrlKey||e.metaKey)) {
-      const next=toggle(members,item.id)
+      const next=toggleId(members,item.id)
       select(next.length===1?{item:next[0]}:next.length?{members:next}:{})
       return
     }

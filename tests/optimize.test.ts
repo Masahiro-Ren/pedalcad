@@ -112,8 +112,19 @@ it('checks actual segment gaps, contacts, diagonal intersections and parallel ex
 
 it('reproduces the two-level return path only when extra turns are allowed',()=>{
   const p=loops()
-  const ids=['A04','A05','A06']
-  const normal=preview(p,ids),extra=preview(p,ids,{extra:true})
+  // The five cables attached to the Space group include two DC feeds.
+  const members=p.groups![1].members
+  const ids=p.connections.filter(c=>members.includes(c.from.instanceId)||members.includes(c.to.instanceId)).map(c=>c.id)
+  expect(ids).toEqual(['A04','A05','A06','D03','D04'])
+  const plain=preview(p,ids,{area:false}),normal=preview(p,ids),extra=preview(p,ids,{extra:true})
+  const loopLength=(q:Project)=>layout(q).runs.filter(r=>r.c.family==='audio' && ids.includes(r.id))
+    .reduce((sum,r)=>sum+r.length,0)
+  expect(loopLength(p)).toBe(755)
+  for (const result of [plain,normal,extra]) {
+    expect(result.changes.map(c=>c.id).sort()).toEqual(['A04','A06'])
+    expect(loopLength(applyOptimization(p,result))).toBe(711)
+  }
+  expect(plain.areas[1].after).toBeCloseTo(426.13)
   expect(normal.areas[1].before).toBeCloseTo(416.63)
   expect(normal.areas[1].after).toBeCloseTo(318.56)
   expect(extra.areas[1].after).toBeCloseTo(224.51)
@@ -121,7 +132,7 @@ it('reproduces the two-level return path only when extra turns are allowed',()=>
   expect(normal.changes.every(c=>c.newTurns<=c.oldTurns)).toBe(true)
   expect(extra.changes.reduce((n,c)=>n+c.newTurns-c.oldTurns,0)).toBe(2)
   expect(extra.changes.every(c=>ids.includes(c.id) && c.after<=c.before)).toBe(true)
-  expect(preview(p,ids,{area:false,extra:true})).toEqual(preview(p,ids,{area:false}))
+  expect(preview(p,ids,{area:false,extra:true})).toEqual(plain)
   const next=reopened(applyOptimization(p,extra))
   expect(layout(next).valid).toHaveLength(12)
   expect(next.groups).toEqual(p.groups)

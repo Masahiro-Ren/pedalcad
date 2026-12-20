@@ -25,6 +25,12 @@ export type Board = {width:number, depth:number, placements:Placement[], routes:
 export type LoopPair = {controller:string, send:string, ret:string}
 export type Group = {id:string, name:string, members:string[], loop?:LoopPair}
 export type Project = {schemaVersion: number, name?: string, definitions: Device[], instances: Item[], connections: Cable[], board?:Board, labels?:NetLabel[], groups?:Group[]}
+export type Selection = {item?:string, cable?:string, group?:string, members?:string[]}
+export function selectedMembers(p:Project,s:Selection) {
+  return p.groups?.find(g=>g.id===s.group)?.members ?? s.members ?? (s.item?[s.item]:[])
+}
+export const toggleId=(ids:string[],id:string)=>ids.includes(id)?ids.filter(i=>i!==id):[...ids,id]
+
 export type History = {past: Project[], current: Project, future: Project[]}
 export const initial = (current: Project): History => ({past: [], current, future: []})
 export function edit(h: History, current: Project): History {

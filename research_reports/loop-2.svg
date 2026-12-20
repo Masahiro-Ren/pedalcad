@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 398" width="1280" height="398" role="img" aria-labelledby="title desc">
+  <title id="title">Loop 2 with three different optimization settings</title>
+  <desc id="desc">Echo and Room stay fixed. The original projected area is 416.63 square centimetres. All three alternatives use 711 millimetres of cable including slack. Their areas range from 426.13 to 224.51 square centimetres.</desc>
+  <!-- Board coordinates in mm from examples/loop-routing.pedalcad. The bottom
+       rectangle shows only the switcher's second pair of jacks. -->
+  <defs>
+    <g id="devices">
+      <g stroke="#89a9ba" stroke-width="1.25" fill="#273b50" fill-opacity=".84">
+        <rect x="69" y="120" width="106" height="88" rx="5"/>
+        <rect x="235" y="120" width="52" height="145" rx="5"/>
+        <rect x="210" y="330" width="116" height="38" rx="5"/>
+      </g>
+      <path d="M69 152H175 M235 152H287 M237 330H296" stroke="#c7d6e4" stroke-width="1.7" stroke-dasharray="5 4"/>
+      <g fill="#f2f7fb" font-size="16" font-weight="600">
+        <text x="122" y="181">Room</text>
+        <text x="261" y="200">Echo</text>
+        <text x="237" y="355">RTN</text>
+        <text x="296" y="355">SND</text>
+      </g>
+      <g fill="#f7faff" stroke="#101a26" stroke-width="1.5">
+        <circle cx="69" cy="152" r="4"/><circle cx="175" cy="152" r="4"/>
+        <circle cx="235" cy="152" r="4"/><circle cx="287" cy="152" r="4"/>
+        <circle cx="237" cy="330" r="4"/><circle cx="296" cy="330" r="4"/>
+      </g>
+    </g>
+    <style>
+      .projected {fill:currentColor;fill-opacity:.16}
+      .cables {fill:none;stroke:currentColor;stroke-width:4;stroke-linejoin:round}
+      .metric {fill:currentColor;font-size:28px;font-weight:700}
+      .detail {fill:#bacbdc;font-size:19px;font-weight:400}
+    </style>
+  </defs>
+  <rect width="1280" height="398" rx="16" fill="#101a26"/>
+  <path d="M320 24V374 M640 24V374 M960 24V374" stroke="#374b5d" stroke-width="1.5"/>
+  <g font-family="Segoe UI,Helvetica,Arial,sans-serif" fill="#f2f7fb" font-size="22" font-weight="600" text-anchor="middle">
+    <g color="#ffc06a">
+      <text x="160" y="38">Original</text>
+      <g transform="translate(-12 -52) scale(.92)">
+        <path class="projected" d="M296 330V211H323V152H45V306H237V330Z"/>
+        <path class="cables" d="M296 330V211H323V152H287 M235 152H175 M69 152H45V306H237V330"/>
+        <use xlink:href="#devices"/>
+      </g>
+      <text class="metric" x="160" y="337">416.63 cm²</text>
+      <text class="detail" x="160" y="371">755 mm · 6 bends</text>
+    </g>
+    <g transform="translate(320)" color="#f2b1a2">
+      <text x="160" y="38">Area scoring off</text>
+      <g transform="translate(-12 -52) scale(.92)">
+        <path class="projected" d="M296 330V315H310V152H54V315H237V330Z"/>
+        <path class="cables" d="M296 330V315H310V152H287 M235 152H175 M69 152H54V315H237V330"/>
+        <use xlink:href="#devices"/>
+      </g>
+      <text class="metric" x="160" y="337">426.13 cm²</text>
+      <text class="detail" x="160" y="371">711 mm · 6 bends</text>
+    </g>
+    <g transform="translate(640)" color="#91cdfd">
+      <text x="160" y="38">Default</text>
+      <g transform="translate(-12 -52) scale(.92)">
+        <path class="projected" d="M296 330V161H310V152H54V268H237V330Z"/>
+        <path class="cables" d="M296 330V161H310V152H287 M235 152H175 M69 152H54V268H237V330"/>
+        <use xlink:href="#devices"/>
+      </g>
+      <text class="metric" x="160" y="337">318.56 cm²</text>
+      <text class="detail" x="160" y="371">711 mm · 6 bends</text>
+    </g>
+    <g transform="translate(960)" color="#6ce3bc">
+      <text x="160" y="38">Allow two more bends</text>
+      <g transform="translate(-12 -52) scale(.92)">
+        <path class="projected" d="M296 330V161H310V152H54V211H219V268H237V330Z"/>
+        <path class="cables" d="M296 330V161H310V152H287 M235 152H175 M69 152H54V211H219V268H237V330"/>
+        <use xlink:href="#devices"/>
+      </g>
+      <text class="metric" x="160" y="337">224.51 cm²</text>
+      <text class="detail" x="160" y="371">711 mm · 8 bends</text>
+    </g>
+  </g>
+</svg>
