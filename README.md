@@ -74,7 +74,7 @@ For local builds and the manual GitHub Actions workflow, see [Build portable arc
 
 See [package.json](package.json) for the version of this checkout. The desktop workflow has been tested from source on Windows 11. macOS and Linux desktop testing is pending.
 
-Use Node.js 24 or 26 with npm. Node.js 22.12 or later in the 22.x series is also supported by the toolchain. From a fresh checkout, run these commands in the directory containing `package.json`.
+Use Node.js 26 with npm to match CI. The build tools also support Node.js 22.x starting at 22.22.2 and 24.x starting at 24.15.0. From a fresh checkout, run these commands in the directory containing `package.json`.
 
 ```sh
 npm ci
