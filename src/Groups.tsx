@@ -1,13 +1,12 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { Selection } from './Canvas.tsx'
-import { reference, type Group, type Project } from './editor.ts'
+import { reference, selectedMembers, toggleId, type Group, type Project, type Selection } from './editor.ts'
 import { detectLoops, sameMembers, saveGroups, type Loop } from './groups.ts'
 import type { Translate } from './i18n.ts'
 
 type Props={
   p:Project, selection:Selection, t:Translate, save:(next:Project,group?:string)=>void, close:()=>void
 }
-export const toggle=(ids:string[],id:string)=>ids.includes(id)?ids.filter(i=>i!==id):[...ids,id]
+
 const suggested=(v:Loop):Group=>({id:crypto.randomUUID(),name:v.title,members:v.members,loop:v.pair})
 
 export function Groups({p,selection,t,save,close}:Props) {
@@ -18,7 +17,7 @@ export function Groups({p,selection,t,save,close}:Props) {
   const initial=existing.find(g=>g.id===selection.group) ?? (selection.item && owner(selection.item))
   const blank=():Group=>({id:crypto.randomUUID(),name:'',members:[]})
   const [draft,setDraft]=useState<Group>(()=>initial || {...blank(),members:
-    (selection.members??(selection.item?[selection.item]:[])).filter(id=>!owner(id))})
+    selectedMembers(p,selection).filter(id=>!owner(id))})
   const [detect,setDetect]=useState(false)
   const [checks,setChecks]=useState(()=>suggestions.map(v=>v.confirmed))
   const chosen=suggestions.filter((_,i)=>checks[i])
@@ -72,7 +71,7 @@ export function Groups({p,selection,t,save,close}:Props) {
             const other=used && used!==editing
             return <label className="row memberOption" key={item.id}>
               <input type="checkbox" disabled={other} checked={draft.members.includes(item.id)}
-                onChange={()=>setDraft({...draft,members:toggle(draft.members,item.id),loop:undefined})}/>
+                onChange={()=>setDraft({...draft,members:toggleId(draft.members,item.id),loop:undefined})}/>
               <b>{reference(item)}</b><span className="grow">{item.label}</span>{other && <small>{used.name}</small>}
             </label>
           })}

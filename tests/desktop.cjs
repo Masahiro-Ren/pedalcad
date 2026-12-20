@@ -68,14 +68,14 @@ async function run(win) {
     await evaluate('document.activeElement.dispatchEvent(new KeyboardEvent("keydown",'+event+'))')
     await pause(50)
   }
-  const capture = async name => {
+  const capture = async (name,area) => {
     await pause(160)
-    const image=await wc.capturePage().catch(async error=>{
+    const image=await wc.capturePage(area).catch(async error=>{
       // Windows may not have painted a hidden window. Retry without taking focus.
       if (error.message!=='UnknownVizError') throw error
       win.showInactive()
       await pause(500)
-      return wc.capturePage()
+      return wc.capturePage(area)
     })
     assert.ok(!image.isEmpty(),'Expected a screenshot for '+name)
     fs.writeFileSync(path.join(out,name+'.png'),image.toPNG())
@@ -420,6 +420,24 @@ async function run(win) {
   await menu('project','open')
   const routed=JSON.parse(fs.readFileSync(openPath,'utf8'))
   assert.equal(await count('.physicalRun'),12)
+  const checkFaces=async root=>{
+    const actual=await evaluate(`Array.from(document.querySelectorAll('${root} .enclosure'),g=>{
+      const shell=g.querySelector('rect')
+      const parts=g.querySelectorAll('.knob circle,.footswitch circle,text')
+      const round=Array.from(parts).every(el=>{
+        const {a,b,c,d}=el.getScreenCTM()
+        return Math.abs(Math.hypot(a,b)-Math.hypot(c,d))<1e-5 && Math.abs(a*c+b*d)<1e-5
+      })
+      return [shell.width.baseVal.value,shell.height.baseVal.value,round]
+    })`)
+    assert.deepEqual(actual,routed.instances.map(i=>{
+      const {width,depth}=routed.definitions.find(d=>d.id===i.definitionId).footprintMm
+      return [width,depth,true]
+    }))
+    assert.equal(await count(root+' .knob'),12)
+  }
+  await checkFaces('.boardCanvas')
+  await capture('loop-board')
   await click('#schematic')
   await capture('routing-schematic')
   const handle=await evaluate(`(()=>{
@@ -442,6 +460,7 @@ async function run(win) {
   await waitPreview()
   assert.match(await evaluate("document.querySelector('.areaMetrics').textContent"),/416\.63 → 224\.51/)
   await click('.optAdvanced summary')
+  await checkFaces('.routeComparison')
   await capture('loop-optimization')
   await click('#applyOptimize')
   savePath=openPath=path.join(profile,'optimized.pedalcad')
@@ -463,5 +482,31 @@ async function run(win) {
   await capture('optimization-small')
   await click('#cancelOptimize')
   console.log('PASS group drag / group scope / loop area / advanced options / save and reopen')
+  win.setSize(1480,940)
+  await settings('0','light')
+  // A short DC cable crosses the longer A04 twice. Reverse edit order too.
+  const crossing=structuredClone(routed)
+  crossing.board.routes.find(r=>r.id==='D03').bends=[[303,75],[330,75],[330,186],[308,186],[308,100],[261,100]]
+  crossing.board.routes.reverse()
+  openPath=path.join(profile,'crossing.pedalcad')
+  fs.writeFileSync(openPath,JSON.stringify(crossing))
+  await menu('project','open')
+  const hits=await point(323,186)
+  assert.equal(await evaluate("document.elementFromPoint("+hits.x+","+hits.y+").closest('[data-cable]').dataset.cable"),'A04')
+  await click('#optimize')
+  await waitPreview()
+  const order=async root=>evaluate("Array.from(document.querySelectorAll('"+root+" [data-cable]'),el=>el.dataset.cable)")
+  const layers=await order('.boardCanvas')
+  assert.ok(layers.indexOf('D03')<layers.indexOf('A04'))
+  assert.deepEqual(await order('.routeComparison'),layers)
+  await click('#cancelOptimize')
+  for (let i=0;i<6;i++) {
+    const center=await point(316,165)
+    await evaluate("document.querySelector('.boardCanvas').dispatchEvent(new WheelEvent('wheel',{clientX:"+center.x+",clientY:"+center.y+",deltaY:-100,bubbles:true}))")
+    await pause(50)
+  }
+  const center=await point(316,165)
+  await capture('dc-crossing',{x:center.x-145,y:center.y-122,width:290,height:244})
+  console.log('PASS actual footprints / circular hardware / DC beneath signals on board and preview')
 }
 require('../desktop/main.cjs')

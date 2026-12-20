@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { clearance, distance, grid, lengthOf, mm, rim, type Layout, type Part, type Run } from './board.ts'
-import type { Board, Placement, Route } from './editor.ts'
+import type { Board, Placement, Route, Selection } from './editor.ts'
 import { Pedal, familyColor } from './graphics.tsx'
 import { Icon } from './BoardArt.tsx'
 import type { Key, Translate } from './i18n.ts'
-import type { Selection } from './Canvas.tsx'
 
 const format=(n:number)=>n.toLocaleString(undefined,{maximumFractionDigits:1})+' mm'
 type PanelProps={data:Layout,part?:Part,run?:Run,t:Translate,pick:(s:Selection)=>void}

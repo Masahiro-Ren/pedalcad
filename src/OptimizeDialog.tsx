@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Enclosure } from './BoardArt.tsx'
-import { selectedMembers, type Selection } from './Canvas.tsx'
+import { BoardPlate, CableStroke, Enclosure } from './BoardArt.tsx'
 import { mm, type Layout, type Run } from './board.ts'
-import type { Project } from './editor.ts'
+import { selectedMembers, toggleId, type Project, type Selection } from './editor.ts'
 import type { Translate } from './i18n.ts'
 import { applyOptimization, defaults, type Options, type Result } from './optimize.ts'
 import Optimizer from './optimize.worker.ts?worker&inline'
@@ -16,24 +15,23 @@ function Comparison({data,result,original,focus,t}:{
   const {width:w,depth:h}=data.board
   const changes=new Map(result?.changes.map(c=>[c.id,c]))
   const show=(r:Run)=>changes.has(r.id) && (!focus || r.id===focus)
-  const paths=data.runs.filter(r=>r.route.bends)
-  function points(r:Run) {
-    const change=changes.get(r.id)
-    return change?[r.a.at,...change.bends,r.b.at].join(' '):r.path.join(' ')
-  }
+  const paths=data.drawOrder.filter(r=>r.route.bends)
   return <svg className="routeComparison" viewBox={[-10,-10,w+20,h+20].join(' ')} aria-label={t(original?'original':'proposed')}>
-    <rect width={w} height={h} rx="7" fill="url(#metal)"/>
-    <rect x="5" y="5" width={w-10} height={h-10} rx="3" fill="url(#fabric)" stroke="#c8d2dc" strokeWidth="2"/>
+    <BoardPlate board={data.board}/>
     {data.parts.filter(i=>i.placed).map(i=><g key={i.id} transform={'translate('+i.place.center+') rotate('+i.place.rotation+')'}>
       <Enclosure part={i}/>
     </g>)}
-    {paths.map(r=><polyline key={r.id} points={original || show(r)?r.path.join(' '):points(r)}
-      fill="none" strokeLinejoin="round"
-      stroke={show(r)?'#ffc06a':'#9aacc3'} strokeWidth={show(r)?3:1.8} opacity={show(r)?1:.56}
-      strokeDasharray={!original && show(r)?'5 4':undefined}/>)}
-    {!original && paths.filter(show).map(r=><polyline key={r.id} className="suggestedPath"
-      points={points(r)}
-      fill="none" stroke="#6ef2c6" strokeWidth="3" strokeLinejoin="round"><title>{describe(r)}</title></polyline>)}
+    {paths.map(r=>{
+      const change=changes.get(r.id)
+      const next=!original && change && [r.a.at,...change.bends,r.b.at]
+      const active=show(r)
+      return <g key={r.id} data-cable={r.id}>
+        <title>{describe(r)}</title>
+        <CableStroke path={active || !next?r.path:next} color={active?'#ffc06a':'#9aacc3'}
+          width={active?3:1.8} opacity={active?1:.56} dash={next && active?'5 4':undefined}/>
+        {next && active && <g className="suggestedPath"><CableStroke path={next} color="#6ef2c6" width={3}/></g>}
+      </g>
+    })}
     {paths.filter(show).flatMap(r=>[r.a,r.b].map((jack,i)=>
       <circle key={r.id+'-'+i} cx={jack.at[0]} cy={jack.at[1]} r="3" fill="white" stroke="#101921"/>))}
   </svg>
@@ -132,7 +130,7 @@ export function OptimizeDialog({p,data,selection,t,close,save}:Props) {
           </div>
           {available.map(r=><label className="row" key={r.id}>
             <input type="checkbox" data-scope={r.id} checked={draft.ids.includes(r.id)}
-              onChange={e=>edit({...draft,ids:e.target.checked?[...draft.ids,r.id]:draft.ids.filter(id=>id!==r.id)})}/>
+              onChange={()=>edit({...draft,ids:toggleId(draft.ids,r.id)})}/>
             {describe(r)}
           </label>)}
         </details>

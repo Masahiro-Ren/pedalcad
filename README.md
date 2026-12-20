@@ -140,6 +140,18 @@ npm run test:desktop
 
 The desktop test uses an isolated profile under `out/`, substitutes paths for native file dialogs and captures screenshots of both editors. Run the build before the desktop test.
 
+## How route optimization works
+
+**The same length of cable can enclose very different areas.** In [Loop Routing](examples/loop-routing.pedalcad), all three alternatives use 711 mm for the same three audio cables, including slack. The shaded region shows the loop from the switcher through Echo and Room and back. The dashed lines close the outline between jacks.
+
+![Loop 2 comparison. The original uses 755 mm and encloses 416.63 cm². At 711 mm the projected area is 426.13 cm² with area scoring off, 318.56 cm² by default or 224.51 cm² with two more bends.](research_reports/loop-2.svg)
+
+PedalCAD starts with the longest detours, tries shortcuts and shifts straight segments around nearby hardware. It rejects new crossings and increases in close parallel audio and DC runs. By default, each cable must stay within its current length. Enabling two extra bends lets the return cable follow the lower edges of the two pedals. Here that saves another **94.05 cm²** of projected area at the same length.
+
+On the board and in the preview, signal cables appear above DC cables at crossings. This drawing convention leaves the physical paths and cable lengths unchanged. The area is a geometric estimate. Actual noise depends on the electrical return paths and hardware.
+
+Read [Optimizing existing pedalboard routes](research_reports/loop-route-optimization.md) for the scoring formula, search algorithm, reproducible example, limitations and references.
+
 ## License
 
 [MIT](LICENSE)

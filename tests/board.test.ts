@@ -5,6 +5,24 @@ import {edit,initial,parseProject,redo,undo,type Project} from '../src/editor.ts
 import {cableList,enters,layout,lengthOf,putPart,putRoute,resizeBoard,snapPoint} from '../src/board.ts'
 
 const example=()=>parseProject(JSON.stringify(wiredExample()))
+
+it('paints physical DC below signals and above guides regardless of length or edit order',()=>{
+  const p=example()
+  p.board!.routes.find(r=>r.id==='C4')!.bends=null
+  for (const reversed of [false,true]) {
+    if (reversed) {p.connections.reverse();p.board!.routes.reverse()}
+    const saved=JSON.stringify(p)
+    const {drawOrder}=layout(p)
+    const index=(id:string)=>drawOrder.findIndex(r=>r.id===id)
+    expect(index('C4')).toBe(0)
+    const dc=drawOrder.filter(r=>r.route.bends && r.c.family==='dc')
+    const signals=drawOrder.filter(r=>r.c.family!=='dc')
+    for (const power of dc) for (const signal of signals) {
+      expect(index(power.id)).toBeLessThan(index(signal.id))
+    }
+    expect(JSON.stringify(p)).toEqual(saved)
+  }
+})
 it('exports literal labels and leaves fixed and pending runs out of the purchase column',()=>{
   const p=example()
   p.connections[0].name='=A1,"B"'
